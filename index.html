@@ -79,6 +79,15 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
 #featureContent .mjs-panel{box-shadow:0 5px 18px rgba(25,45,80,.06)}
 @media(max-width:560px){#view-exam #examActiveRoom>div:first-child{gap:8px!important}}
 </style>
+<style id="mjs-questionbank-sticky-compact">
+#practiceContainer .mjs-practice-sticky{top:0!important;margin-top:0!important;padding:8px!important;border-radius:0 0 14px 14px!important;max-height:30vh;overflow-y:auto}
+#practiceContainer .mjs-practice-sticky h2{font-size:clamp(14px,2.5vw,18px)!important;line-height:1.25!important}
+#practiceContainer .mjs-practice-sticky .text-base{font-size:13px!important}
+#practiceContainer .mjs-practice-sticky .text-\[11px\]{font-size:9px!important}
+#practiceContainer .mjs-practice-sticky button{padding:5px 8px!important;font-size:11px!important}
+@media(max-width:560px){#practiceContainer .mjs-practice-sticky{max-height:34vh;padding:6px!important;gap:6px!important}#practiceContainer .mjs-practice-sticky>div>div:first-child{gap:6px!important}#practiceContainer .mjs-practice-sticky .min-w-\[58px\],#practiceContainer .mjs-practice-sticky .min-w-\[62px\]{min-width:48px!important}}
+</style>
+
 <style id="mjs-profile-page-and-persistence">
 #view-upload .profile-subpanel{min-height:60vh;animation:mjsPageIn .18s ease-out}
 @keyframes mjsPageIn{from{opacity:.65;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
@@ -499,8 +508,8 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
       <!-- 1C: Topic Questions & Interactive Practice View -->
       <div id="practiceContainer" class="hidden space-y-5">
         <!-- Sticky Mini-Dashboard -->
-        <div class="sticky top-[72px] z-20 bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl p-4 shadow-md">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="mjs-practice-sticky sticky top-0 z-40 bg-white/95 backdrop-blur-md border border-slate-200 rounded-xl p-2 shadow-md">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
             <!-- Topic Info & Mode Toggle -->
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -520,20 +529,20 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
             </div>
 
             <!-- Live Score Counters -->
-            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-              <div class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200/80 text-center min-w-[72px]">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <div class="px-2 py-1 rounded-lg bg-slate-100 border border-slate-200/80 text-center min-w-[58px]">
                 <div class="text-[11px] text-slate-500 font-medium">মোট প্রশ্ন</div>
                 <div id="statTotal" class="text-base font-bold text-slate-800">০</div>
               </div>
-              <div class="px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-100 text-center min-w-[78px]">
+              <div class="px-2 py-1 rounded-lg bg-indigo-50 border border-indigo-100 text-center min-w-[62px]">
                 <div class="text-[11px] text-indigo-600 font-medium">উত্তর দিয়েছেন</div>
                 <div id="statAnswered" class="text-base font-bold text-indigo-700">০</div>
               </div>
-              <div class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center min-w-[72px]">
+              <div class="px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-center min-w-[58px]">
                 <div class="text-[11px] text-emerald-700 font-medium">সঠিক</div>
                 <div id="statCorrect" class="text-base font-bold text-emerald-700">০</div>
               </div>
-              <div class="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-center min-w-[72px]">
+              <div class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 text-center min-w-[58px]">
                 <div class="text-[11px] text-rose-700 font-medium">ভুল</div>
                 <div id="statWrong" class="text-base font-bold text-rose-700">০</div>
               </div>
@@ -543,7 +552,7 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
             </div>
           </div>
           <!-- Progress Bar -->
-          <div class="w-full bg-slate-100 h-1.5 rounded-full mt-3 overflow-hidden">
+          <div class="w-full bg-slate-100 h-1 rounded-full mt-2 overflow-hidden">
             <div id="practiceProgressBar" class="bg-indigo-600 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
           </div>
         </div>
@@ -1793,12 +1802,9 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
         appState.questionBank.subjects[subjectName] = { topics: {} };
       }
 
-      const prefix = `${subjectName}::${topicName}::`;
-      Object.keys(appState.practiceAnswers).forEach((k) => {
-        if (k.startsWith(prefix)) delete appState.practiceAnswers[k];
-      });
-
-      appState.questionBank.subjects[subjectName].topics[topicName] = questions;
+      const existing = appState.questionBank.subjects[subjectName].topics[topicName] || [];
+      // Repeated uploads are additive: an earlier topic is never silently replaced.
+      appState.questionBank.subjects[subjectName].topics[topicName] = existing.concat(questions);
 
       if (appState.questionBank.isDemo) {
         appState.questionBank.isDemo = false;
@@ -1837,6 +1843,9 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
           const text = await file.text();
           const questions = parseTxtQuestions(text, subj, topicName);
           if (questions.length > 0) {
+            const originals = safeJson(MJS_UPLOAD_KEY, []);
+            originals.push({name:file.name,subject:subj,topic:topicName});
+            saveJson(MJS_UPLOAD_KEY, originals);
             addTopicQuestionsToSubject(subj, topicName, questions);
             addedTopicsCount++;
             addedQuestionsCount += questions.length;
@@ -1917,10 +1926,9 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
       const hasNestedSubjectFolders = pathPartsList.some((parts) => parts.length >= 3);
       const rootFolderName = pathPartsList[0][0] || 'আপলোডকৃত ফোল্ডার';
 
-      const mergeMode = document.getElementById('uploadMergeMode')?.value || 'replace';
-      const newSubjects = mergeMode === 'merge' && !appState.questionBank.isDemo
-        ? JSON.parse(JSON.stringify(appState.questionBank.subjects))
-        : {};
+      // Always merge with the existing bank so uploading another subject/folder
+      // cannot erase subjects or topics uploaded earlier.
+      const newSubjects = JSON.parse(JSON.stringify(appState.questionBank.subjects || {}));
 
       let parsedFilesCount = 0;
       let parsedQuestionsCount = 0;
@@ -1942,14 +1950,15 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
 
         try {
           const text = await file.text();
-          const originalFiles = safeJson(MJS_UPLOAD_KEY,[]); originalFiles.push({name:file.name,text,subject:subjectName,topic:topicName}); saveJson(MJS_UPLOAD_KEY,originalFiles);
+          const originalFiles = safeJson(MJS_UPLOAD_KEY,[]); originalFiles.push({name:file.name,subject:subjectName,topic:topicName}); saveJson(MJS_UPLOAD_KEY,originalFiles);
           const questions = parseTxtQuestions(text, subjectName, topicName);
 
           if (questions.length > 0) {
             if (!newSubjects[subjectName]) {
               newSubjects[subjectName] = { topics: {} };
             }
-            newSubjects[subjectName].topics[topicName] = questions;
+            const existingQuestions = newSubjects[subjectName].topics[topicName] || [];
+            newSubjects[subjectName].topics[topicName] = existingQuestions.concat(questions);
             parsedFilesCount++;
             parsedQuestionsCount += questions.length;
           }
@@ -1968,13 +1977,9 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
 
       appState.questionBank = {
         isDemo: false,
-        sourceName: rootFolderName,
+        sourceName: 'আপলোড করা একাধিক বিষয়',
         subjects: newSubjects
       };
-
-      if (mergeMode === 'replace') {
-        appState.practiceAnswers = {};
-      }
 
       appState.selectedSubject = null;
       appState.selectedTopic = null;
@@ -2997,7 +3002,7 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
     function loadProfile(){const p=safeJson(MJS_PROFILE_KEY,{});document.getElementById('profileName').value=p.name||'';document.getElementById('profileBio').value=p.bio||'';if(p.photo)document.getElementById('profileAvatarPreview').innerHTML=`<img src="${p.photo}" class="w-full h-full object-cover" alt="প্রোফাইল">`}
     function handleProfilePhoto(e){const f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith('image/')){showToast('শুধু ছবি নির্বাচন করুন।','error');return}if(f.size>2*1024*1024){showToast('ছবির আকার ২ MB-এর মধ্যে রাখুন।','warning');return}const r=new FileReader();r.onload=()=>{const p=safeJson(MJS_PROFILE_KEY,{});p.photo=r.result;saveJson(MJS_PROFILE_KEY,p);document.getElementById('profileAvatarPreview').innerHTML=`<img src="${r.result}" class="w-full h-full object-cover" alt="প্রোফাইল">`};r.readAsDataURL(f)}
     function saveProfileInfo(){const p=safeJson(MJS_PROFILE_KEY,{});p.name=document.getElementById('profileName').value.trim();p.bio=document.getElementById('profileBio').value.trim();saveJson(MJS_PROFILE_KEY,p);showToast('প্রোফাইল সংরক্ষণ হয়েছে।','success')}
-    async function uploadProfileTxts(event){const files=Array.from(event.target.files||[]);event.target.value='';if(!files.length)return;const subj=document.getElementById('profileTxtSubject').value.trim();if(!subj){showToast('আগে বিষয়ের নাম লিখুন।','warning');return}let added=0,qsCount=0;const originals=safeJson(MJS_UPLOAD_KEY,[]);for(const file of files){if(!/\.txt$/i.test(file.name))continue;try{const raw=await file.text();const topic=(document.getElementById('profileTxtTopic').value.trim()&&files.length===1?document.getElementById('profileTxtTopic').value.trim():file.name.replace(/\.txt$/i,''));const parsed=parseTxtQuestions(raw,subj,topic);if(parsed.length){addTopicQuestionsToSubject(subj,topic,parsed);originals.push({name:file.name,text:raw,subject:subj,topic});added++;qsCount+=parsed.length}}catch(err){console.error(err)}}saveJson(MJS_UPLOAD_KEY,originals);document.getElementById('profileTxtStatus').textContent=`${toBn(added)}টি ফাইল, ${toBn(qsCount)}টি প্রশ্ন যোগ হয়েছে।`;renderQuestionManager();renderUploadedFileList();showToast(added?`${toBn(added)}টি TXT ফাইল থেকে প্রশ্ন যুক্ত হয়েছে।`:'সঠিক ফরম্যাটে প্রশ্ন পাওয়া যায়নি।',added?'success':'error')}
+    async function uploadProfileTxts(event){const files=Array.from(event.target.files||[]);event.target.value='';if(!files.length)return;const subj=document.getElementById('profileTxtSubject').value.trim();if(!subj){showToast('আগে বিষয়ের নাম লিখুন।','warning');return}let added=0,qsCount=0;const originals=safeJson(MJS_UPLOAD_KEY,[]);for(const file of files){if(!/\.txt$/i.test(file.name))continue;try{const raw=await file.text();const topic=(document.getElementById('profileTxtTopic').value.trim()&&files.length===1?document.getElementById('profileTxtTopic').value.trim():file.name.replace(/\.txt$/i,''));const parsed=parseTxtQuestions(raw,subj,topic);if(parsed.length){addTopicQuestionsToSubject(subj,topic,parsed);originals.push({name:file.name,subject:subj,topic});added++;qsCount+=parsed.length}}catch(err){console.error(err)}}saveJson(MJS_UPLOAD_KEY,originals);document.getElementById('profileTxtStatus').textContent=`${toBn(added)}টি ফাইল, ${toBn(qsCount)}টি প্রশ্ন যোগ হয়েছে।`;renderQuestionManager();renderUploadedFileList();showToast(added?`${toBn(added)}টি TXT ফাইল থেকে প্রশ্ন যুক্ত হয়েছে।`:'সঠিক ফরম্যাটে প্রশ্ন পাওয়া যায়নি।',added?'success':'error')}
     function countBankQuestions(){let n=0;Object.values(appState.questionBank.subjects||{}).forEach(s=>Object.values(s.topics||{}).forEach(a=>n+=a.length));return n}
     function renderQuestionManager(){const host=document.getElementById('profileManagerContent');let html=`<div class="text-sm font-bold text-slate-700">মোট ${toBn(countBankQuestions())}টি প্রশ্ন</div>`;Object.entries(appState.questionBank.subjects||{}).forEach(([subj,data])=>Object.entries(data.topics||{}).forEach(([topic,qs])=>{html+=`<div class="border rounded-xl p-3"><div class="font-bold mb-2">${escapeHtml(subj)} / ${escapeHtml(topic)} (${toBn(qs.length)})</div>`;qs.forEach((q,i)=>{html+=`<div class="mjs-question mb-2"><p class="text-sm font-semibold">${toBn(i+1)}. ${escapeHtml(q.question)}</p><p class="text-xs text-slate-500 mt-1">সঠিক উত্তর: ${escapeHtml(q.options?.[q.answerIndex]||'')}</p><div class="flex gap-2 mt-2"><button class="mjs-secondary text-xs" onclick="editQuestion('${encodeURIComponent(subj)}','${encodeURIComponent(topic)}',${i})">Edit</button><button class="bg-rose-50 text-rose-700 rounded-xl px-3 py-2 text-xs font-bold" onclick="deleteQuestion('${encodeURIComponent(subj)}','${encodeURIComponent(topic)}',${i})">Delete</button></div></div>`});html+='</div>'}));host.innerHTML=html}
     function editQuestion(s,t,i){s=decodeURIComponent(s);t=decodeURIComponent(t);const q=appState.questionBank.subjects[s].topics[t][i];document.getElementById('editQuestionSubject').value=s;document.getElementById('editQuestionTopic').value=t;document.getElementById('editQuestionIndex').value=i;document.getElementById('editQuestionText').value=q.question||'';document.getElementById('editQuestionExplanation').value=q.explanation||'';document.getElementById('editQuestionFooter').value=q.footerNote||'';document.getElementById('editQuestionOptions').innerHTML=(q.options||[]).map((o,j)=>`<label class="text-sm font-semibold">অপশন ${toBn(j+1)}<input id="editOption${j}" class="w-full border rounded-xl p-2 mt-1" value="${escapeHtml(o)}"></label>`).join('')+`<label class="sm:col-span-2 text-sm font-semibold">সঠিক উত্তর<select id="editAnswerIndex" class="w-full border rounded-xl p-3 mt-1">${q.options.map((o,j)=>`<option value="${j}" ${j===q.answerIndex?'selected':''}>${toBn(j+1)} — ${escapeHtml(o)}</option>`).join('')}</select></label>`;const m=document.getElementById('questionEditorModal');m.classList.remove('hidden');m.classList.add('flex')}
@@ -3067,8 +3072,30 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
     function profileTopicChanged(){searchQuestionsInProfile()}
     function searchQuestionsInProfile(){const host=document.getElementById('profileQuestionResults');if(!host)return;const s=document.getElementById('modifySubjectSelect')?.value||'',t=document.getElementById('modifyTopicSelect')?.value||'',term=(document.getElementById('modifyQuestionSearch')?.value||'').trim().toLowerCase();if(!term&&!s){host.innerHTML='<p class="text-sm font-bold text-slate-600 mb-2">সব Subject</p>'+Object.keys(appState.questionBank.subjects||{}).map(x=>`<button class="topic-card w-full p-4 text-left font-bold mb-2" onclick="selectModifySubject('${encodeURIComponent(x)}')">${escapeHtml(x)}<small class="block text-xs text-slate-500 mt-1">${toBn(Object.values(appState.questionBank.subjects[x].topics||{}).reduce((n,a)=>n+a.length,0))}টি প্রশ্ন</small></button>`).join('');return}if(!term&&s&&!t){const ts=Object.keys(appState.questionBank.subjects[s]?.topics||{});host.innerHTML='<p class="text-sm font-bold text-slate-600 mb-2">'+escapeHtml(s)+' — Topics</p>'+ts.map(x=>`<button class="topic-card w-full p-4 text-left font-bold mb-2" onclick="selectModifyTopic('${encodeURIComponent(x)}')">${escapeHtml(x)}<small class="block text-xs text-slate-500 mt-1">${toBn((appState.questionBank.subjects[s].topics[x]||[]).length)}টি প্রশ্ন</small></button>`).join('');return}let rows=[];Object.entries(appState.questionBank.subjects||{}).forEach(([sn,sd])=>{if(s&&sn!==s)return;Object.entries(sd.topics||{}).forEach(([tn,qs])=>{if(t&&tn!==t)return;qs.forEach((q,i)=>{const num=String(i+1),qtext=String(q.question||'');if(!term||num===term||num.includes(term)||qtext.toLowerCase().includes(term))rows.push({sn,tn,i,q})})})});host.innerHTML=rows.length?rows.slice(0,150).map(r=>`<article class="profile-question-card"><div class="text-xs text-indigo-600 font-bold">${escapeHtml(r.sn)} / ${escapeHtml(r.tn)} · প্রশ্ন ${toBn(r.i+1)}</div><p class="font-semibold mt-2">${escapeHtml(r.q.question||'')}</p><p class="text-xs text-slate-500 mt-1">সঠিক উত্তর: ${escapeHtml(r.q.options?.[r.q.answerIndex]||'')}</p><div class="flex gap-2 mt-3"><button class="mjs-secondary text-xs" onclick="editQuestion('${encodeURIComponent(r.sn)}','${encodeURIComponent(r.tn)}',${r.i})">Edit</button><button class="bg-rose-50 text-rose-700 rounded-xl px-3 py-2 text-xs font-bold" onclick="deleteQuestion('${encodeURIComponent(r.sn)}','${encodeURIComponent(r.tn)}',${r.i})">Delete</button></div></article>`).join(''):'<p class="text-sm text-slate-500">কোনো প্রশ্ন পাওয়া যায়নি।</p>'} function selectModifySubject(x){document.getElementById('modifySubjectSelect').value=decodeURIComponent(x);profileSubjectChanged()} function selectModifyTopic(x){document.getElementById('modifyTopicSelect').value=decodeURIComponent(x);profileTopicChanged()}
     function renderQuestionManager(){searchQuestionsInProfile()}
-    function renderUploadedFileList(){const host=document.getElementById('uploadedFileList');if(!host)return;const files=safeJson(MJS_UPLOAD_KEY,[]);host.innerHTML=files.length?files.map((f,i)=>`<div class="flex items-center justify-between gap-2 border rounded-xl p-3"><div class="min-w-0"><b class="text-sm block truncate">${escapeHtml(f.name||'TXT file')}</b><small class="text-xs text-slate-500">${escapeHtml(f.subject||'')} / ${escapeHtml(f.topic||'')}</small></div><button class="text-rose-600 bg-rose-50 rounded-lg px-3 py-2 text-xs font-bold" onclick="deleteUploadedFile(${i})">ডিলেট</button></div>`).join(''):'<p class="text-sm text-slate-500">এখনো কোনো TXT ফাইল আপলোড করা হয়নি।</p>'}
-    function deleteUploadedFile(i){const a=safeJson(MJS_UPLOAD_KEY,[]);const f=a[i];if(!f)return;showConfirm('আপলোড করা ফাইল মুছুন',`“${f.name}” এবং সংশ্লিষ্ট Topic-এর প্রশ্ন মুছতে চান?`,()=>{a.splice(i,1);saveJson(MJS_UPLOAD_KEY,a);const topics=appState.questionBank.subjects?.[f.subject]?.topics;if(topics&&topics[f.topic]){delete topics[f.topic];saveQuestionBank()}renderUploadedFileList();updateStatusBar();showToast('ফাইল ও সংশ্লিষ্ট টপিক মুছে ফেলা হয়েছে।','success')})}
+    let mjsExpandedUploadSubject = null;
+    function renderUploadedFileList(){
+      const host=document.getElementById('uploadedFileList');if(!host)return;
+      const files=safeJson(MJS_UPLOAD_KEY,[]);
+      const grouped={};
+      files.forEach(f=>{const subject=(f.subject||'অন্যান্য').trim();const topic=(f.topic||String(f.name||'TXT file').replace(/\.txt$/i,'')).trim();if(!grouped[subject])grouped[subject]={};if(!grouped[subject][topic])grouped[subject][topic]=[];grouped[subject][topic].push(f)});
+      const subjects=Object.keys(grouped).sort((a,b)=>a.localeCompare(b,'bn'));
+      host.innerHTML=subjects.length?subjects.map((subject,idx)=>{
+        const topics=Object.keys(grouped[subject]);
+        const expanded=mjsExpandedUploadSubject===subject;
+        const qCount=Object.values(appState.questionBank.subjects?.[subject]?.topics||{}).reduce((n,qs)=>n+(qs||[]).length,0);
+        return `<section class="border border-slate-200 rounded-xl overflow-hidden bg-white mb-2">
+          <div class="flex items-center gap-2 p-3 bg-slate-50">
+            <button type="button" class="flex-1 min-w-0 text-left flex items-center gap-2 font-bold text-sm text-slate-800" onclick="toggleUploadedSubject('${encodeURIComponent(subject)}')"><i class="fa-solid fa-folder ${expanded?'text-amber-500':'text-indigo-500'}"></i><span class="truncate">${escapeHtml(subject)}</span><span class="text-xs font-medium text-slate-500">${toBn(topics.length)}টি টপিক</span><i class="fa-solid fa-chevron-${expanded?'up':'down'} text-xs ml-auto"></i></button>
+            <button type="button" class="shrink-0 text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg px-3 py-2 text-xs font-bold" onclick="deleteUploadedSubject(event,'${encodeURIComponent(subject)}')"><i class="fa-solid fa-trash-can mr-1"></i>বিষয় ডিলেট</button>
+          </div>
+          ${expanded?`<div class="p-2 space-y-2">${topics.map(topic=>`<div class="flex items-center gap-2 border rounded-lg p-2"><div class="min-w-0 flex-1"><b class="text-sm block truncate">${escapeHtml(topic)}</b><small class="text-xs text-slate-500">${toBn(grouped[subject][topic].length)}টি ফাইল · ${toBn((appState.questionBank.subjects?.[subject]?.topics?.[topic]||[]).length)}টি প্রশ্ন</small></div><button type="button" class="text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg px-3 py-2 text-xs font-bold" onclick="deleteUploadedTopic(event,'${encodeURIComponent(subject)}','${encodeURIComponent(topic)}')">টপিক ডিলেট</button></div>`).join('')}</div>`:''}
+        </section>`;
+      }).join(''):'<p class="text-sm text-slate-500">এখনো কোনো TXT ফাইল আপলোড করা হয়নি।</p>';
+    }
+    function toggleUploadedSubject(encodedSubject){const subject=decodeURIComponent(encodedSubject);mjsExpandedUploadSubject=mjsExpandedUploadSubject===subject?null:subject;renderUploadedFileList()}
+    function deleteUploadedSubject(event,encodedSubject){event.stopPropagation();const subject=decodeURIComponent(encodedSubject);const topicCount=Object.keys(appState.questionBank.subjects?.[subject]?.topics||{}).length;showConfirm('সম্পূর্ণ বিষয় ডিলেট করুন',`“${subject}” বিষয় এবং এর ${toBn(topicCount)}টি টপিকসহ সব প্রশ্ন ডিলেট হবে। নিশ্চিত?`,()=>{delete appState.questionBank.subjects[subject];Object.keys(appState.practiceAnswers||{}).forEach(k=>{if(k.startsWith(subject+'::'))delete appState.practiceAnswers[k]});const files=safeJson(MJS_UPLOAD_KEY,[]).filter(f=>f.subject!==subject);saveJson(MJS_UPLOAD_KEY,files);if(appState.selectedSubject===subject){appState.selectedSubject=null;appState.selectedTopic=null}saveQuestionBank();saveJson('mjs_practice_answers_v1',appState.practiceAnswers);mjsExpandedUploadSubject=null;renderUploadedFileList();renderQuestionManager();updateStatusBar();populateExamSubjects();renderSubjectsView();showToast(`“${subject}” বিষয়টি সম্পূর্ণ ডিলেট হয়েছে।`,'success')})}
+    function deleteUploadedTopic(event,encodedSubject,encodedTopic){event.stopPropagation();const subject=decodeURIComponent(encodedSubject),topic=decodeURIComponent(encodedTopic);const count=(appState.questionBank.subjects?.[subject]?.topics?.[topic]||[]).length;showConfirm('টপিক ডিলেট করুন',`“${subject}” থেকে “${topic}” টপিকের ${toBn(count)}টি প্রশ্ন ডিলেট হবে। নিশ্চিত?`,()=>{if(appState.questionBank.subjects?.[subject]?.topics)delete appState.questionBank.subjects[subject].topics[topic];Object.keys(appState.practiceAnswers||{}).forEach(k=>{if(k.startsWith(`${subject}::${topic}::`))delete appState.practiceAnswers[k]});const files=safeJson(MJS_UPLOAD_KEY,[]).filter(f=>!(f.subject===subject&&f.topic===topic));saveJson(MJS_UPLOAD_KEY,files);saveQuestionBank();saveJson('mjs_practice_answers_v1',appState.practiceAnswers);renderUploadedFileList();renderQuestionManager();updateStatusBar();populateExamSubjects(subject);if(appState.selectedSubject===subject&&appState.selectedTopic===topic){appState.selectedTopic=null;renderSubjectsView()}showToast(`“${topic}” টপিকটি ডিলেট হয়েছে।`,'success')})}
+    function deleteUploadedFile(i){const a=safeJson(MJS_UPLOAD_KEY,[]);const f=a[i];if(!f)return;deleteUploadedTopic({stopPropagation(){}},encodeURIComponent(f.subject||''),encodeURIComponent(f.topic||''))}
     function createManagedTopic(){const category=document.getElementById('contentCategory').value;let subj=document.getElementById('contentSubject').value.trim();const topic=document.getElementById('contentTopic').value.trim();const raw=document.getElementById('contentQuestionsText').value.trim();if(category==='job'&&!subj)subj='Job Solution';if(!subj||!topic){showToast('Subject ও Topic-এর নাম লিখুন।','warning');return}if(!appState.questionBank.subjects[subj])appState.questionBank.subjects[subj]={topics:{}};const parsed=raw?parseTxtQuestions(raw,subj,topic):[];if(!appState.questionBank.subjects[subj].topics[topic])appState.questionBank.subjects[subj].topics[topic]=[];if(parsed.length)appState.questionBank.subjects[subj].topics[topic].push(...parsed);appState.questionBank.isDemo=false;appState.questionBank.sourceName='কাস্টম কনটেন্ট';saveQuestionBank();updateStatusBar();populateExamSubjects();document.getElementById('contentTopic').value='';document.getElementById('contentQuestionsText').value='';showToast(`“${topic}” টপিক তৈরি হয়েছে। ${toBn(parsed.length)}টি প্রশ্ন যোগ হয়েছে।`,'success')}
     function addManagedSubject(){const el=document.getElementById('newManagedSubject'),name=el.value.trim();if(!name)return;if(appState.questionBank.subjects[name]){showToast('এই Subject আগে থেকেই আছে।','warning');return}appState.questionBank.subjects[name]={topics:{}};appState.questionBank.isDemo=false;saveQuestionBank();el.value='';populateProfileSubjectSelect();populateExamSubjects();updateStatusBar();showToast('Subject যোগ হয়েছে।','success')}
     let prepSelections=[{subject:'',topics:[]}], prepSelectedPool=[];
