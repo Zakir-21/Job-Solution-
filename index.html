@@ -16413,7 +16413,7 @@ body.mjs-profile-popup-open:after{content:"";position:fixed;inset:0;z-index:1190
   function showDeckResult(){const qs=deckQuestions(),s=appState.selectedSubject,t=appState.selectedTopic;let correct=0,wrong=0;qs.forEach(q=>{const a=appState.practiceAnswers[`${s}::${t}::${q.id}`];if(a===q.answerIndex)correct++;else wrong++});const pct=qs.length?Math.round(correct/qs.length*100):0;const host=document.getElementById('practiceQuestionsList');if(!host)return;host.className='space-y-4';host.innerHTML=`<div class="bg-white rounded-3xl border border-slate-200 p-6 text-center shadow-lg"><div class="text-sm text-slate-500 font-bold">ম্যানুয়াল টেস্ট সম্পন্ন</div><div class="text-5xl font-black text-indigo-700 my-4">${toBn(pct)}%</div><div class="text-lg font-extrabold">${toBn(correct)} / ${toBn(qs.length)} সঠিক</div><div class="grid grid-cols-2 gap-3 mt-5"><div class="rounded-2xl bg-emerald-50 p-4"><b class="text-emerald-700 text-2xl">${toBn(correct)}</b><div class="text-sm">সঠিক</div></div><div class="rounded-2xl bg-rose-50 p-4"><b class="text-rose-700 text-2xl">${toBn(wrong)}</b><div class="text-sm">ভুল</div></div></div><button class="mt-5 w-full rounded-xl bg-indigo-700 text-white p-3 font-bold" onclick="resetTopicPractice()">আবার পরীক্ষা দিন</button></div>`;if(pct>=90)launchManualFireworks()}
   function launchManualFireworks(){const c=document.createElement('canvas');c.className='mjs-fireworks';document.body.appendChild(c);const ctx=c.getContext('2d');const dpr=Math.min(devicePixelRatio||1,2);c.width=innerWidth*dpr;c.height=innerHeight*dpr;ctx.scale(dpr,dpr);let bits=[];for(let burst=0;burst<7;burst++){const x=innerWidth*(.15+Math.random()*.7),y=innerHeight*(.12+Math.random()*.48);for(let j=0;j<48;j++){const a=Math.PI*2*j/48,sp=2+Math.random()*5;bits.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:65+Math.random()*35,color:['#f43f5e','#f59e0b','#22c55e','#3b82f6','#a855f7'][j%5]})}}let frame=0;function draw(){ctx.clearRect(0,0,innerWidth,innerHeight);bits.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.vx*=.99;p.life--;ctx.globalAlpha=Math.max(0,p.life/90);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;bits=bits.filter(p=>p.life>0);if(bits.length&&frame++<150)requestAnimationFrame(draw);else c.remove()}draw()}
   window.launchManualFireworks=launchManualFireworks;
-  window.renderPracticeTopic=function(){if(appState.practiceMode==='read')return originalRenderPracticeTopic();const subj=appState.selectedSubject,topic=appState.selectedTopic,qs=deckQuestions();if(deckTopicKey!==deckKey()){deckTopicKey=deckKey();deckIndex=0;deckBusy=false}document.getElementById('practiceSubjectBadge').textContent=subj;document.getElementById('practiceTopicTitle').textContent=subj==='Job Solution'?mjsDisplayTopicName(topic,qs):topic;updatePracticeDashboard();const host=document.getElementById('practiceQuestionsList');if(!qs.length){host.innerHTML='<div class="p-6 text-center">কোনো প্রশ্ন পাওয়া যায়নি।</div>';return}if(deckIndex>=qs.length){showDeckResult();return}host.className='mjs-manual-deck';host.innerHTML=`<div class="mjs-manual-stage" id="mjsManualStage">${cardHtml(qs[deckIndex],deckIndex,'active')}${deckIndex+1<qs.length?cardHtml(qs[deckIndex+1],deckIndex+1,'next'):''}</div><div class="mjs-manual-swipe-hint">উত্তর দেওয়ার পর ডান দিক থেকে বাম দিকে সোয়াইপ করে পরের প্রশ্নে যান <span aria-hidden="true">←</span></div>`;const stage=document.getElementById('mjsManualStage');let sx=0,sy=0;stage.addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});stage.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(dx<-55&&Math.abs(dx)>Math.abs(dy))advanceManualDeck()},{passive:true});stage.addEventListener('mousedown',e=>{sx=e.clientX;sy=e.clientY});stage.addEventListener('mouseup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(dx<-65&&Math.abs(dx)>Math.abs(dy))advanceManualDeck()});};
+  window.renderPracticeTopic=function(){return originalRenderPracticeTopic();const subj=appState.selectedSubject,topic=appState.selectedTopic,qs=deckQuestions();if(deckTopicKey!==deckKey()){deckTopicKey=deckKey();deckIndex=0;deckBusy=false}document.getElementById('practiceSubjectBadge').textContent=subj;document.getElementById('practiceTopicTitle').textContent=subj==='Job Solution'?mjsDisplayTopicName(topic,qs):topic;updatePracticeDashboard();const host=document.getElementById('practiceQuestionsList');if(!qs.length){host.innerHTML='<div class="p-6 text-center">কোনো প্রশ্ন পাওয়া যায়নি।</div>';return}if(deckIndex>=qs.length){showDeckResult();return}host.className='mjs-manual-deck';host.innerHTML=`<div class="mjs-manual-stage" id="mjsManualStage">${cardHtml(qs[deckIndex],deckIndex,'active')}${deckIndex+1<qs.length?cardHtml(qs[deckIndex+1],deckIndex+1,'next'):''}</div><div class="mjs-manual-swipe-hint">উত্তর দেওয়ার পর ডান দিক থেকে বাম দিকে সোয়াইপ করে পরের প্রশ্নে যান <span aria-hidden="true">←</span></div>`;const stage=document.getElementById('mjsManualStage');let sx=0,sy=0;stage.addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});stage.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(dx<-55&&Math.abs(dx)>Math.abs(dy))advanceManualDeck()},{passive:true});stage.addEventListener('mousedown',e=>{sx=e.clientX;sy=e.clientY});stage.addEventListener('mouseup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(dx<-65&&Math.abs(dx)>Math.abs(dy))advanceManualDeck()});};
   window.advanceManualDeck=function(){if(deckBusy)return;const qs=deckQuestions();if(deckIndex>=qs.length)return;const q=qs[deckIndex],key=`${appState.selectedSubject}::${appState.selectedTopic}::${q.id}`;if(appState.practiceAnswers[key]===undefined){showToast('আগে এই প্রশ্নের উত্তর দিন, তারপর সোয়াইপ করুন।','warning');return}if(deckIndex>=qs.length-1){deckBusy=true;setTimeout(showDeckResult,2000);return}deckBusy=true;const active=document.querySelector('.mjs-manual-card.is-active'),next=document.querySelector('.mjs-manual-card.is-next');if(active)active.classList.add('is-exit');if(next){next.classList.remove('is-next');next.classList.add('is-promote')}setTimeout(()=>{deckIndex++;deckBusy=false;window.renderPracticeTopic()},450)};
   window.handlePracticeOptionClick=function(questionId,optionIndex){if(appState.practiceMode!=='quiz')return;const key=`${appState.selectedSubject}::${appState.selectedTopic}::${questionId}`;if(appState.practiceAnswers[key]!==undefined)return;appState.practiceAnswers[key]=optionIndex;saveJson('mjs_practice_answers_v1',appState.practiceAnswers);updatePracticeDashboard();window.renderPracticeTopic();const qs=deckQuestions();if(deckIndex===qs.length-1){deckBusy=true;if(deckResultTimer)clearTimeout(deckResultTimer);deckResultTimer=setTimeout(()=>{deckBusy=false;showDeckResult()},2000)}};
   const originalResetTopicPractice=window.resetTopicPractice;window.resetTopicPractice=function(){if(deckResultTimer)clearTimeout(deckResultTimer);deckIndex=0;deckBusy=false;deckTopicKey=deckKey();originalResetTopicPractice()};
@@ -16426,4 +16426,74 @@ body.mjs-profile-popup-open:after{content:"";position:fixed;inset:0;z-index:1190
 #featureContent .dare-options{margin-top:clamp(18px,4vw,38px)!important;}
 #featureContent .dare-feedback{margin-top:8px;}
 @media(max-width:390px){#featureContent .dare-options{margin-top:18px!important;}}
+</style>
+
+
+<style id="mjs-mobile-question-layout-fix">
+/* Exam: use the full available viewport width on phones and keep Bengali text readable. */
+#view-exam #examActiveRoom,
+#view-exam #examResultDashboard {
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
+#view-exam #examQuestionsContainer,
+#view-exam #examQuestionsContainer > div,
+#view-exam #examResultDashboard > div {
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+}
+#view-exam #examQuestionsContainer > div {
+  padding:clamp(14px,3.5vw,24px)!important;
+}
+#view-exam #examQuestionsContainer h3 {
+  font-size:clamp(18px,4.4vw,22px)!important;
+  line-height:1.65!important;
+  overflow-wrap:anywhere;
+}
+#view-exam #examQuestionsContainer button {
+  min-width:0!important;
+  white-space:normal!important;
+  align-items:flex-start!important;
+  padding:12px!important;
+}
+#view-exam #examQuestionsContainer button > span:nth-child(2) {
+  min-width:0!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere;
+  font-size:clamp(16px,3.8vw,19px)!important;
+  line-height:1.55!important;
+}
+#view-exam #examActiveRoom > div:first-child {
+  width:100%!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:560px) {
+  #view-exam {padding-left:10px!important;padding-right:10px!important}
+  #view-exam #examActiveRoom {gap:12px!important}
+  #view-exam #examActiveRoom > div:first-child {
+    padding:10px!important;
+    gap:8px!important;
+  }
+  #view-exam #examActiveRoom > div:first-child > div:last-child {
+    flex-wrap:wrap!important;
+    justify-content:flex-end!important;
+    gap:7px!important;
+  }
+  #view-exam #examActiveRoom > div:first-child button {
+    padding:9px 10px!important;
+    font-size:13px!important;
+  }
+  #view-exam #examQuestionsContainer {gap:12px!important}
+  #view-exam #examQuestionsContainer > div {border-radius:16px!important}
+  #view-exam #examQuestionsContainer > div > div:first-child > span:last-child {
+    max-width:100%!important;
+    overflow-wrap:anywhere!important;
+  }
+  #view-exam #examQuestionsContainer .grid {grid-template-columns:minmax(0,1fr)!important}
+}
 </style>
