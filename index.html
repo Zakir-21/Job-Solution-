@@ -49,6 +49,8 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
 .mjs-secondary{background:#eef3ff;color:#244bb2;border-radius:12px;padding:9px 13px;font-weight:700}
 .mjs-question{border:1px solid #e8edf3;border-radius:16px;padding:14px;background:#fff}
 @media(max-width:560px){.mjs-home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mjs-home-card{min-height:136px}.mjs-home-icon{width:66px;height:66px;font-size:29px}.mjs-home-label{font-size:16px}.mjs-nav-icon{width:46px;height:43px;font-size:19px}.mjs-nav-item.active .mjs-nav-icon{height:55px}.mjs-nav-item{font-size:10px}}
+.mjs-welcome-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:190px;overflow:hidden}.mjs-welcome-copy{flex:1}.mjs-total-questions-card{position:relative;isolation:isolate;flex:0 0 142px;min-height:154px;border:2px solid rgba(255,255,255,.78);border-radius:25px;background:linear-gradient(155deg,#fff8c9 0%,#ffe58b 48%,#ffc65f 100%);color:#263a78;box-shadow:0 9px 0 rgba(15,31,93,.22),0 13px 24px rgba(7,19,67,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 6px;transform:rotate(2deg);overflow:hidden}.mjs-total-questions-card:before{content:"";position:absolute;z-index:-1;width:115px;height:115px;border-radius:50%;background:rgba(255,255,255,.5);top:-65px;right:-36px}.mjs-total-illustration{display:flex;align-items:center;justify-content:center;gap:3px;height:43px}.mjs-total-book{font-size:34px;filter:drop-shadow(0 3px 1px rgba(30,45,90,.18))}.mjs-total-pencil{font-size:25px;transform:rotate(18deg);filter:drop-shadow(0 2px 1px rgba(30,45,90,.15))}.mjs-total-caption{font-size:12px;font-weight:800;color:#52618b}.mjs-total-questions-card strong{font-size:clamp(23px,5vw,32px);font-weight:900;line-height:1.1;color:#253f9b;text-shadow:0 2px 0 #fff;max-width:100%;overflow-wrap:anywhere}.mjs-total-bottom{font-size:9px;font-weight:700;color:#59668b;margin-top:3px}.mjs-total-spark{position:absolute;color:#e79b19;font-weight:900}.mjs-spark-one{left:10px;top:8px;font-size:19px}.mjs-spark-two{right:10px;bottom:8px;font-size:23px}#view-subjects #breadcrumbBar,#view-subjects~#dataStatusBar{display:none!important}body:has(#view-subjects:not(.hidden)) #dataStatusBar{display:none!important}
+@media(max-width:560px){.mjs-welcome-hero{min-height:160px;padding:17px!important;gap:8px}.mjs-total-questions-card{flex-basis:112px;min-height:135px;border-radius:21px}.mjs-total-illustration{height:34px}.mjs-total-book{font-size:28px}.mjs-total-pencil{font-size:21px}.mjs-total-caption{font-size:11px}.mjs-total-bottom{font-size:8px}.mjs-welcome-copy h2{font-size:23px!important;line-height:1.2}.mjs-welcome-copy p:last-child{font-size:11px;line-height:1.4}}
 </style>
 
 
@@ -122,6 +124,11 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
 #practiceTopicTitle{white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;line-height:1.45!important}
 #breadcrumbs{min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important;word-break:break-word!important}
 @media(max-width:420px){#jobSolutionList{grid-template-columns:minmax(0,1fr)!important}}
+</style>
+<style id="mjs-exam-job-topic-name-fix">
+#examTopicsPanel_0 .exam-topic-choice{flex-shrink:0}
+#examSubjectCheckboxes .exam-topic-choice+span{min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+#examSubjectCheckboxes label:has(.exam-topic-choice){min-width:0;max-width:100%}
 </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-800">
@@ -313,9 +320,18 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
 
     <!-- MY JOB SOLUTION HOME -->
     <section id="view-home" class="space-y-6">
-      <div class="rounded-3xl bg-gradient-to-r from-blue-800 to-indigo-700 text-white p-5 sm:p-7 shadow-lg">
-        <p class="text-sm text-blue-100">স্বাগতম</p><h2 class="text-2xl sm:text-3xl font-bold mt-1">My Job Solution</h2>
-        <p class="text-sm text-blue-100 mt-2">এক জায়গায় পড়াশোনা, অনুশীলন ও চাকরির প্রস্তুতি</p>
+      <div class="mjs-welcome-hero rounded-3xl bg-gradient-to-r from-blue-800 to-indigo-700 text-white p-5 sm:p-7 shadow-lg">
+        <div class="mjs-welcome-copy min-w-0">
+          <p class="text-sm text-blue-100">স্বাগতম</p><h2 class="text-2xl sm:text-3xl font-bold mt-1">My Job Solution</h2>
+          <p class="text-sm text-blue-100 mt-2">এক জায়গায় পড়াশোনা, অনুশীলন ও চাকরির প্রস্তুতি</p>
+        </div>
+        <div class="mjs-total-questions-card" aria-label="মোট প্রশ্নের সংখ্যা">
+          <span class="mjs-total-spark mjs-spark-one">✦</span><span class="mjs-total-spark mjs-spark-two">✧</span>
+          <div class="mjs-total-illustration" aria-hidden="true"><span class="mjs-total-book">📚</span><span class="mjs-total-pencil">✏️</span></div>
+          <span class="mjs-total-caption">মোট প্রশ্ন</span>
+          <strong id="homeTotalQuestionCount">০</strong>
+          <span class="mjs-total-bottom">অনুশীলনের জন্য প্রস্তুত</span>
+        </div>
       </div>
       <div class="mjs-home-grid">
         <button class="mjs-home-card" onclick="switchTab('subjects')"><span class="mjs-home-icon" style="color:#d58a12"><i class="fa-solid fa-box-archive"></i></span><span class="mjs-home-label">প্রশ্নব্যাংক</span></button>
@@ -14415,6 +14431,7 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
 
       document.getElementById('dataSummaryText').textContent =
         `${toBn(subjectNames.length)}টি বিষয় • ${toBn(topicCount)}টি টপিক • মোট ${toBn(questionCount)}টি প্রশ্ন`;
+      if(typeof renderHomeTotalQuestionCount==='function')renderHomeTotalQuestionCount();
     }
 
     function switchTab(tabName) {
@@ -15325,6 +15342,7 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
     function showAddHomeCard(){const title=prompt('নতুন Home অপশনের নাম লিখুন:');if(!title?.trim())return;const cards=safeJson(MJS_HOME_KEY,[]);cards.push({title:title.trim()});saveJson(MJS_HOME_KEY,cards);renderCustomCards();showToast('Home অপশন যুক্ত হয়েছে।','success')}
     function mjsEnc(value){return encodeURIComponent(String(value)).replace(/'/g,'%27')}
     function renderCustomCards(){const host=document.getElementById('homeCustomCards');if(!host)return;host.innerHTML=safeJson(MJS_HOME_KEY,[]).map((c,i)=>`<button class="mjs-home-card" onclick="openHomeOption('${mjsEnc(c.title)}')"><span class="mjs-home-icon"><i class="fa-solid fa-star"></i></span><span class="mjs-home-label">${escapeHtml(c.title)}</span><span class="text-xs text-rose-600" onclick="event.stopPropagation();removeHomeCard(${i})">মুছুন</span></button>`).join('')}
+    function renderHomeTotalQuestionCount(){const el=document.getElementById('homeTotalQuestionCount');if(el)el.textContent=toBn(countBankQuestions());}
     function saveHomeNoteFromContent(){let option=document.getElementById('contentHomeOption').value.trim();const subject=document.getElementById('contentSubject').value.trim(),topic=document.getElementById('contentTopic').value.trim(),title=(document.getElementById('contentHomeNoteTitle')?.value||'').trim(),content=document.getElementById('contentHomeNote').value.trim();if(!option||!subject||!topic||!content){showToast('অপশন, বিষয়, টপিক ও নোট—সব পূরণ করুন।','warning');return}const cards=safeJson(MJS_HOME_KEY,[]),existingCard=cards.find(x=>String(x.title).toLowerCase()===option.toLowerCase());if(existingCard)option=existingCard.title;else cards.push({title:option});if(!saveJson(MJS_HOME_KEY,cards))return;const notes=safeJson(MJS_HOME_NOTES_KEY,[]);notes.push({id:`note-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,option,subject,topic,title,content,updatedAt:new Date().toISOString()});if(!saveJson(MJS_HOME_NOTES_KEY,notes))return;document.getElementById('contentHomeOption').value='';document.getElementById('contentSubject').value='';document.getElementById('contentTopic').value='';document.getElementById('contentHomeNote').value='';if(document.getElementById('contentHomeNoteTitle'))document.getElementById('contentHomeNoteTitle').value='';renderCustomCards();showToast('Home-এর নোট সংরক্ষণ হয়েছে।','success')}
     function homeNotes(){return safeJson(MJS_HOME_NOTES_KEY,[])}
     function openHomeOption(encodedOption){const option=decodeURIComponent(encodedOption),rows=homeNotes().filter(x=>x.option===option),subjects=[...new Set(rows.map(x=>x.subject))];document.getElementById('featureTitle').textContent=option;document.getElementById('featureDescription').textContent='বিষয় নির্বাচন করুন';document.getElementById('featureContent').innerHTML=`<button class="mjs-secondary mb-3" onclick="switchTab('home')">← Home</button><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${subjects.map(x=>`<button class="subject-card p-5 text-center font-bold" onclick="openHomeSubject('${mjsEnc(option)}','${mjsEnc(x)}')">${escapeHtml(x)}<small class="block text-xs text-slate-500 mt-2">${toBn(rows.filter(r=>r.subject===x).length)}টি টপিক</small></button>`).join('')||'<p class="mjs-panel text-slate-500">এখনো কোনো বিষয় যোগ করা হয়নি।</p>'}</div>`;switchTab('feature')}
@@ -15398,7 +15416,7 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
         else history.pushState(routeState,'',`#${appState.activeTab}${mjsCurrentProfilePanel?'-'+mjsCurrentProfilePanel:''}`);
       }catch(e){console.warn('Navigation history update failed:',e)}
     }
-    function switchTab(tabName,fromHistory=false){appState.activeTab=tabName;if(!fromHistory)mjsPushRoute();saveMjsUiState();const views=['home','subjects','exam','upload','job','feature'];views.forEach(t=>{const v=document.getElementById('view-'+t);if(v)v.classList.toggle('hidden',t!==tabName)});document.querySelectorAll('.mjs-nav-item').forEach(b=>b.classList.toggle('active',b.dataset.tab===tabName));document.body.classList.toggle('mjs-home',tabName==='home');const header=document.querySelector('body>header');if(header)header.style.display=tabName==='home'?'block':'none';document.getElementById('dataStatusBar')?.classList.toggle('hidden',tabName!=='subjects');if(tabName==='subjects')renderSubjectsView();if(tabName==='exam'&&!appState.exam.active)populateExamSubjects();if(tabName==='upload'){loadProfile();renderQuestionManager();updateCloudButton();}if(tabName==='job')renderJobItems();if(tabName==='home')renderCustomCards();if(tabName==='feature'&&document.getElementById('featureTitle')?.textContent==='স্টাডি প্ল্যানার')renderStudyPlanner();window.scrollTo({top:0,behavior:'smooth'})}
+    function switchTab(tabName,fromHistory=false){appState.activeTab=tabName;if(!fromHistory)mjsPushRoute();saveMjsUiState();const views=['home','subjects','exam','upload','job','feature'];views.forEach(t=>{const v=document.getElementById('view-'+t);if(v)v.classList.toggle('hidden',t!==tabName)});document.querySelectorAll('.mjs-nav-item').forEach(b=>b.classList.toggle('active',b.dataset.tab===tabName));document.body.classList.toggle('mjs-home',tabName==='home');const header=document.querySelector('body>header');if(header)header.style.display=tabName==='home'?'block':'none';document.getElementById('dataStatusBar')?.classList.toggle('hidden',tabName!=='subjects');if(tabName==='subjects')renderSubjectsView();if(tabName==='exam'&&!appState.exam.active)populateExamSubjects();if(tabName==='upload'){loadProfile();renderQuestionManager();updateCloudButton();}if(tabName==='job')renderJobItems();if(tabName==='home'){renderCustomCards();renderHomeTotalQuestionCount();}if(tabName==='feature'&&document.getElementById('featureTitle')?.textContent==='স্টাডি প্ল্যানার')renderStudyPlanner();window.scrollTo({top:0,behavior:'smooth'})}
     function restoreMjsRoute(route){mjsIgnoreNextHistory=true;const tab=['home','subjects','exam','upload','job','feature'].includes(route?.tab)?route.tab:'home';switchTab(tab,true);if(tab==='upload'&&route?.panel)openProfilePanel(route.panel,true);else if(tab==='upload')closeProfilePanels(true);mjsIgnoreNextHistory=false;}
     window.addEventListener('popstate',e=>{const st=e.state||{};restoreMjsRoute(st.mjsRoute?st:{tab:'home',panel:null});});
     let mjsLastY=window.scrollY;window.addEventListener('scroll',()=>{const nav=document.getElementById('mjsBottomNav');if(!nav)return;const y=window.scrollY;if(y>mjsLastY+5&&y>70)nav.classList.add('is-hidden');else if(y<mjsLastY-5)nav.classList.remove('is-hidden');mjsLastY=y},{passive:true});
@@ -15685,7 +15703,7 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
       }catch(e){console.warn('Could not restore exam',e);return false}
     }
 
-    function switchTab(tabName,fromHistory=false){if(tabName!=='upload')closeProfilePanels(true);appState.activeTab=tabName;if(!fromHistory)mjsPushRoute();saveMjsUiState();const views=['home','subjects','exam','upload','job','feature'];views.forEach(t=>{const v=document.getElementById('view-'+t);if(v)v.classList.toggle('hidden',t!==tabName)});document.querySelectorAll('.mjs-nav-item').forEach(b=>b.classList.toggle('active',b.dataset.tab===tabName));document.body.classList.toggle('mjs-home',tabName==='home');const header=document.querySelector('body>header');if(header)header.style.display=tabName==='home'?'block':'none';document.getElementById('dataStatusBar')?.classList.toggle('hidden',tabName!=='subjects');if(tabName==='subjects')renderSubjectsView();if(tabName==='exam'&&!appState.exam.active)populateExamSubjects();if(tabName==='upload'){loadProfile();renderQuestionManager();updateCloudButton();}if(tabName==='job')renderJobItems();if(tabName==='home')renderCustomCards();if(tabName==='feature'&&document.getElementById('featureTitle')?.textContent==='স্টাডি প্ল্যানার')renderStudyPlanner();window.scrollTo({top:0,behavior:'smooth'})}
+    function switchTab(tabName,fromHistory=false){if(tabName!=='upload')closeProfilePanels(true);appState.activeTab=tabName;if(!fromHistory)mjsPushRoute();saveMjsUiState();const views=['home','subjects','exam','upload','job','feature'];views.forEach(t=>{const v=document.getElementById('view-'+t);if(v)v.classList.toggle('hidden',t!==tabName)});document.querySelectorAll('.mjs-nav-item').forEach(b=>b.classList.toggle('active',b.dataset.tab===tabName));document.body.classList.toggle('mjs-home',tabName==='home');const header=document.querySelector('body>header');if(header)header.style.display=tabName==='home'?'block':'none';document.getElementById('dataStatusBar')?.classList.toggle('hidden',tabName!=='subjects');if(tabName==='subjects')renderSubjectsView();if(tabName==='exam'&&!appState.exam.active)populateExamSubjects();if(tabName==='upload'){loadProfile();renderQuestionManager();updateCloudButton();}if(tabName==='job')renderJobItems();if(tabName==='home'){renderCustomCards();renderHomeTotalQuestionCount();}if(tabName==='feature'&&document.getElementById('featureTitle')?.textContent==='স্টাডি প্ল্যানার')renderStudyPlanner();window.scrollTo({top:0,behavior:'smooth'})}
 
     window.addEventListener('DOMContentLoaded', async () => {
       await loadInitialData();
@@ -15982,11 +16000,14 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
       const total=Object.values(topics).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0);
       const checked=preselectSubject?subj===preselectSubject:true;
       const panelId='examTopicsPanel_'+i;
-      const topicHtml=Object.entries(topics).map(([topic,qs])=>`
-        <label class="flex items-center gap-2 text-sm text-slate-700 py-2">
-          <input type="checkbox" class="exam-topic-choice w-4 h-4" data-subject="${esc(subj)}" value="${esc(topic)}" checked onchange="updateExamAvailablePool()">
-          <span>${esc(topic)} <span class="text-slate-400 text-xs">(${toBn(Array.isArray(qs)?qs.length:0)})</span></span>
-        </label>`).join('');
+      const topicHtml=Object.entries(topics).map(([topic,qs])=>{
+        const displayTopic=subj==='Job Solution' ? mjsDecodeJobTopicMeta(topic).topic : topic;
+        return `
+        <label class="flex items-start gap-2 text-sm text-slate-700 py-2 min-w-0">
+          <input type="checkbox" class="exam-topic-choice w-4 h-4 shrink-0 mt-1" data-subject="${esc(subj)}" value="${esc(topic)}" checked onchange="updateExamAvailablePool()">
+          <span class="min-w-0 whitespace-normal break-words [overflow-wrap:anywhere] leading-5">${esc(displayTopic)} <span class="text-slate-400 text-xs">(${toBn(Array.isArray(qs)?qs.length:0)})</span></span>
+        </label>`;
+      }).join('');
       return `<div class="rounded-xl border border-slate-200 bg-white p-3">
         <div class="flex items-center justify-between gap-2">
           <label class="flex items-center gap-2 font-bold text-sm min-w-0">
@@ -16012,6 +16033,14 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
   window.toggleExamTopicDropdown = function(panelId,button){
     const panel=$(panelId);if(!panel)return;
     const opening=panel.classList.contains('hidden');
+    document.querySelectorAll('#examSubjectCheckboxes [id^="examTopicsPanel_"]').forEach(other=>{
+      if(other.id===panelId)return;
+      other.classList.add('hidden');
+      const trigger=document.querySelector(`[aria-controls="${other.id}"]`);
+      trigger?.setAttribute('aria-expanded','false');
+      const otherIcon=trigger?.querySelector('i');
+      if(otherIcon){otherIcon.classList.add('fa-chevron-down');otherIcon.classList.remove('fa-chevron-up')}
+    });
     panel.classList.toggle('hidden',!opening);
     button?.setAttribute('aria-expanded',opening?'true':'false');
     const icon=button?.querySelector('i');
