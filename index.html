@@ -15826,12 +15826,14 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
       const rowGroup=String(row.collection_name||'').trim()||'BCS Question';
       return row.subject==='Job Solution'&&rowGroup===group&&(!topic||String(row.topic||'')===topic);
     }).map(row=>String(row.id));
-    for(let i=0;i<ids.length;i+=100){
-      const batch=ids.slice(i,i+100);
-      const query='?id=in.('+batch.map(x=>'"'+x.replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"').join(',')+')';
-      const response=await sbFetch('/rest/v1/question_bank'+query,{method:'DELETE',headers:{Prefer:'return=minimal'}});
-      if(!response.ok)throw new Error('Supabase ডিলেট ব্যর্থ ('+response.status+'): '+(await response.text()).slice(0,220));
-    }
+    if(!ids.length)return {deleted:0};
+    // Use compact server-side filters instead of a long id=in.(...) URL.
+    const params=new URLSearchParams();
+    params.set('subject','eq.Job Solution');
+    params.set('collection_name','eq.'+group);
+    if(topic)params.set('topic','eq.'+topic);
+    const response=await sbFetch('/rest/v1/question_bank?'+params.toString(),{method:'DELETE',headers:{Prefer:'return=minimal'}});
+    if(!response.ok)throw new Error('Supabase ডিলেট ব্যর্থ ('+response.status+'): '+(await response.text()).slice(0,220));
     ids.forEach(id=>cloudRowsById.delete(id));
     return {deleted:ids.length};
   };
