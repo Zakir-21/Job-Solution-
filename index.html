@@ -341,9 +341,47 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
         
         <button class="mjs-home-card" onclick="openFeature('স্টাডি প্ল্যানার','আপনার পড়াশোনার পরিকল্পনা')"><span class="mjs-home-icon" style="color:#159bca"><i class="fa-solid fa-calendar-days"></i></span><span class="mjs-home-label">স্টাডি প্ল্যানার</span></button>
         <button class="mjs-home-card" onclick="startDareGame()"><span class="mjs-home-icon" style="color:#6655d9"><i class="fa-solid fa-gamepad"></i></span><span class="mjs-home-label">ডু অর ডাই</span></button>
+        <button class="mjs-home-card" onclick="switchTab('stopwatch')"><span class="mjs-home-icon" style="color:#168ee9"><i class="fa-solid fa-stopwatch"></i></span><span class="mjs-home-label">Stopwatch</span></button>
         
       </div>
       <div id="homeCustomCards" class="mjs-home-grid"></div>
+    </section>
+
+    <!-- Stopwatch page: clock body follows the supplied reference design -->
+    <section id="view-stopwatch" class="hidden space-y-5">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <button onclick="switchTab('home')" class="mjs-secondary"><i class="fa-solid fa-arrow-left mr-1"></i> Home</button>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Stopwatch</h2>
+      </div>
+      <div class="mjs-panel sw-panel">
+        <div class="sw-clock" aria-label="Stopwatch display">
+          <svg viewBox="0 0 960 759" aria-hidden="true">
+            <defs>
+              <linearGradient id="swCase" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#343434"/><stop offset=".52" stop-color="#292929"/><stop offset="1" stop-color="#111114"/></linearGradient>
+              <linearGradient id="swScreen" x1="0" y1="0" x2="1" y2=".2"><stop offset="0" stop-color="#32b8d2"/><stop offset=".47" stop-color="#168ee9"/><stop offset="1" stop-color="#0870ef"/></linearGradient>
+              <clipPath id="swScreenClip"><rect x="108" y="225" width="744" height="359" rx="43"/></clipPath>
+            </defs>
+            <rect x="368" y="145" width="176" height="43" rx="15" fill="#242426" stroke="#080808" stroke-width="4"/>
+            <rect x="576" y="145" width="176" height="43" rx="15" fill="#242426" stroke="#080808" stroke-width="4"/>
+            <rect x="64" y="169" width="833" height="473" rx="91" fill="url(#swCase)" stroke="#050505" stroke-width="5"/>
+            <rect x="68" y="173" width="825" height="465" rx="87" fill="none" stroke="#777" stroke-width="2" opacity=".65"/>
+            <rect x="108" y="225" width="744" height="359" rx="43" fill="url(#swScreen)"/>
+            <g clip-path="url(#swScreenClip)"><path d="M108 439 C260 421 380 432 500 410 C635 385 744 385 852 367 L852 584 L108 584Z" fill="#0065ce" opacity=".48"/><path d="M108 439 C255 422 365 431 505 411 C640 392 744 388 852 367 L852 401 C733 419 633 423 503 444 C362 466 247 454 108 474Z" fill="#0057b7" opacity=".22"/></g>
+          </svg>
+          <div class="sw-date" id="swDate"></div>
+          <div class="sw-digits" id="swDigits"></div>
+        </div>
+        <button type="button" id="swModeLabel" onclick="swToggleMode()" style="display:block;margin:8px auto 0;background:#e9edf3;color:#344256;border:0;border-radius:10px;padding:8px 18px;font-weight:700">Timer Mode চালু করুন</button>
+        <div class="sw-controls">
+          <button type="button" id="swStartStop" class="sw-btn sw-start" onclick="swToggle()"><i class="fa-solid fa-play"></i> Start</button>
+          <button type="button" id="swLap" class="sw-btn sw-lap" onclick="swAddLap()" disabled><i class="fa-solid fa-flag"></i> Lap</button>
+          <button type="button" id="swReset" class="sw-btn sw-reset" onclick="swReset()"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+        </div>
+        <div class="sw-laps-wrap">
+          <div class="flex items-center justify-between gap-2 mb-3"><h3 class="font-bold text-slate-800">Lap Records</h3><span id="swLapCount" class="text-xs text-slate-500">০টি Lap</span></div>
+          <div id="swLapList" class="sw-lap-list"><p class="text-sm text-slate-500 text-center py-5">এখনো কোনো Lap নেওয়া হয়নি।</p></div>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== VIEW 1: SUBJECTS, TOPICS & PRACTICE ==================== -->
@@ -15497,8 +15535,8 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
         else history.pushState(routeState,'',`#${appState.activeTab}${mjsCurrentProfilePanel?'-'+mjsCurrentProfilePanel:''}`);
       }catch(e){console.warn('Navigation history update failed:',e)}
     }
-    function switchTab(tabName,fromHistory=false){appState.activeTab=tabName;if(!fromHistory)mjsPushRoute();saveMjsUiState();const views=['home','subjects','exam','upload','job','feature'];views.forEach(t=>{const v=document.getElementById('view-'+t);if(v)v.classList.toggle('hidden',t!==tabName)});document.querySelectorAll('.mjs-nav-item').forEach(b=>b.classList.toggle('active',b.dataset.tab===tabName));document.body.classList.toggle('mjs-home',tabName==='home');const header=document.querySelector('body>header');if(header)header.style.display=tabName==='home'?'block':'none';document.getElementById('dataStatusBar')?.classList.toggle('hidden',tabName!=='subjects');if(tabName==='subjects')renderSubjectsView();if(tabName==='exam'&&!appState.exam.active)populateExamSubjects();if(tabName==='upload'){loadProfile();renderQuestionManager();updateCloudButton();}if(tabName==='job')renderJobItems();if(tabName==='home'){renderCustomCards();renderHomeTotalQuestionCount();}if(tabName==='feature'&&document.getElementById('featureTitle')?.textContent==='স্টাডি প্ল্যানার')renderStudyPlanner();window.scrollTo({top:0,behavior:'smooth'})}
-    function restoreMjsRoute(route){mjsIgnoreNextHistory=true;const tab=['home','subjects','exam','upload','job','feature'].includes(route?.tab)?route.tab:'home';switchTab(tab,true);if(tab==='upload'&&route?.panel)openProfilePanel(route.panel,true);else if(tab==='upload')closeProfilePanels(true);mjsIgnoreNextHistory=false;}
+    function switchTab(tabName,fromHistory=false){appState.activeTab=tabName;if(!fromHistory)mjsPushRoute();saveMjsUiState();const views=['home','subjects','exam','upload','job','feature','stopwatch'];views.forEach(t=>{const v=document.getElementById('view-'+t);if(v)v.classList.toggle('hidden',t!==tabName)});document.querySelectorAll('.mjs-nav-item').forEach(b=>b.classList.toggle('active',b.dataset.tab===tabName));document.body.classList.toggle('mjs-home',tabName==='home');const header=document.querySelector('body>header');if(header)header.style.display=tabName==='home'?'block':'none';document.getElementById('dataStatusBar')?.classList.toggle('hidden',tabName!=='subjects');if(tabName==='subjects')renderSubjectsView();if(tabName==='exam'&&!appState.exam.active)populateExamSubjects();if(tabName==='upload'){loadProfile();renderQuestionManager();updateCloudButton();}if(tabName==='job')renderJobItems();if(tabName==='home'){renderCustomCards();renderHomeTotalQuestionCount();}if(tabName==='feature'&&document.getElementById('featureTitle')?.textContent==='স্টাডি প্ল্যানার')renderStudyPlanner();window.scrollTo({top:0,behavior:'smooth'})}
+    function restoreMjsRoute(route){mjsIgnoreNextHistory=true;const tab=['home','subjects','exam','upload','job','feature','stopwatch'].includes(route?.tab)?route.tab:'home';switchTab(tab,true);if(tab==='upload'&&route?.panel)openProfilePanel(route.panel,true);else if(tab==='upload')closeProfilePanels(true);mjsIgnoreNextHistory=false;}
     window.addEventListener('popstate',e=>{const st=e.state||{};restoreMjsRoute(st.mjsRoute?st:{tab:'home',panel:null});});
     let mjsLastY=window.scrollY;window.addEventListener('scroll',()=>{const nav=document.getElementById('mjsBottomNav');if(!nav)return;const y=window.scrollY;if(y>mjsLastY+5&&y>70)nav.classList.add('is-hidden');else if(y<mjsLastY-5)nav.classList.remove('is-hidden');mjsLastY=y},{passive:true});
 
@@ -15852,7 +15890,7 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
       }catch(e){console.warn('Could not restore exam',e);return false}
     }
 
-    function switchTab(tabName,fromHistory=false){if(tabName!=='upload')closeProfilePanels(true);appState.activeTab=tabName;if(!fromHistory)mjsPushRoute();saveMjsUiState();const views=['home','subjects','exam','upload','job','feature'];views.forEach(t=>{const v=document.getElementById('view-'+t);if(v)v.classList.toggle('hidden',t!==tabName)});document.querySelectorAll('.mjs-nav-item').forEach(b=>b.classList.toggle('active',b.dataset.tab===tabName));document.body.classList.toggle('mjs-home',tabName==='home');const header=document.querySelector('body>header');if(header)header.style.display=tabName==='home'?'block':'none';document.getElementById('dataStatusBar')?.classList.toggle('hidden',tabName!=='subjects');if(tabName==='subjects')renderSubjectsView();if(tabName==='exam'&&!appState.exam.active)populateExamSubjects();if(tabName==='upload'){loadProfile();renderQuestionManager();updateCloudButton();}if(tabName==='job')renderJobItems();if(tabName==='home'){renderCustomCards();renderHomeTotalQuestionCount();}if(tabName==='feature'&&document.getElementById('featureTitle')?.textContent==='স্টাডি প্ল্যানার')renderStudyPlanner();window.scrollTo({top:0,behavior:'smooth'})}
+    function switchTab(tabName,fromHistory=false){if(tabName!=='upload')closeProfilePanels(true);appState.activeTab=tabName;if(!fromHistory)mjsPushRoute();saveMjsUiState();const views=['home','subjects','exam','upload','job','feature','stopwatch'];views.forEach(t=>{const v=document.getElementById('view-'+t);if(v)v.classList.toggle('hidden',t!==tabName)});document.querySelectorAll('.mjs-nav-item').forEach(b=>b.classList.toggle('active',b.dataset.tab===tabName));document.body.classList.toggle('mjs-home',tabName==='home');const header=document.querySelector('body>header');if(header)header.style.display=tabName==='home'?'block':'none';document.getElementById('dataStatusBar')?.classList.toggle('hidden',tabName!=='subjects');if(tabName==='subjects')renderSubjectsView();if(tabName==='exam'&&!appState.exam.active)populateExamSubjects();if(tabName==='upload'){loadProfile();renderQuestionManager();updateCloudButton();}if(tabName==='job')renderJobItems();if(tabName==='home'){renderCustomCards();renderHomeTotalQuestionCount();}if(tabName==='feature'&&document.getElementById('featureTitle')?.textContent==='স্টাডি প্ল্যানার')renderStudyPlanner();window.scrollTo({top:0,behavior:'smooth'})}
 
     window.addEventListener('DOMContentLoaded', async () => {
       await loadInitialData();
@@ -15876,7 +15914,7 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
         appState.selectedTopic=savedUi.selectedTopic||null;
         appState.practiceMode=savedUi.practiceMode||'quiz';
         if(appState.activeTab==='subjects'||savedUi.activeTab==='subjects')renderSubjectsView();
-        const target=['home','subjects','exam','upload','job','feature'].includes(savedUi.activeTab)?savedUi.activeTab:'home';
+        const target=['home','subjects','exam','upload','job','feature','stopwatch'].includes(savedUi.activeTab)?savedUi.activeTab:'home';
         switchTab(target,true);
         if(target==='upload'&&savedUi.profilePanel)openProfilePanel(savedUi.profilePanel,true);
         if(target==='subjects')renderSubjectsView();
@@ -16559,3 +16597,105 @@ body.mjs-profile-popup-open:after{content:"";position:fixed;inset:0;z-index:1190
   #view-exam #examQuestionsContainer .grid {grid-template-columns:minmax(0,1fr)!important}
 }
 </style>
+
+
+<style id="mjs-stopwatch-styles">
+#view-stopwatch .sw-panel{padding:clamp(10px,2.5vw,24px)!important;overflow:hidden}
+#view-stopwatch .sw-clock{position:relative;width:min(100%,960px);aspect-ratio:960/759;margin:0 auto}
+#view-stopwatch .sw-clock>svg{display:block;width:100%;height:100%}
+#view-stopwatch .sw-date{position:absolute;left:47.7%;top:33.7%;width:35%;color:#fff;text-align:center;font-size:clamp(12px,4.55vw,45px);font-weight:400;letter-spacing:-.7px;white-space:nowrap}
+#view-stopwatch .sw-digits{position:absolute;left:18.1%;top:45.2%;width:64.2%;height:22.8%;display:flex;align-items:center;justify-content:space-between;gap:1.5%}
+#view-stopwatch .sw-digit{height:100%;flex:1 1 0;min-width:0}
+#view-stopwatch .sw-time-input{width:29%;min-width:0;height:82%;border:2px solid rgba(255,255,255,.7);border-radius:10px;background:rgba(0,35,105,.16);color:#fff;text-align:center;font-family:inherit;font-weight:700;font-size:clamp(22px,8vw,76px);font-variant-numeric:tabular-nums;outline:none;padding:0 2px;appearance:textfield}
+#view-stopwatch .sw-time-input::-webkit-inner-spin-button,#view-stopwatch .sw-time-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#view-stopwatch .sw-input-colon{color:#fff;font-size:clamp(28px,8vw,76px);font-weight:700;line-height:1}
+
+#view-stopwatch .sw-digit svg{width:100%;height:100%;display:block}
+#view-stopwatch .sw-colon{flex:0 0 4.8%;height:100%;position:relative}
+#view-stopwatch .sw-colon:before,#view-stopwatch .sw-colon:after{content:"";position:absolute;left:12%;width:76%;aspect-ratio:1;background:#fff;border-radius:50%}
+#view-stopwatch .sw-colon:before{top:22%}#view-stopwatch .sw-colon:after{bottom:22%}
+#view-stopwatch .sw-hundredths{flex:0 0 20%;height:68%;display:flex;gap:3%;align-items:center;margin-left:1%}
+#view-stopwatch .sw-hundredths .sw-digit{height:100%}
+#view-stopwatch .sw-controls{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:clamp(12px,2vw,22px) auto 20px}
+#view-stopwatch .sw-btn{border:0;border-radius:14px;padding:12px 22px;font-weight:750;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:112px;box-shadow:0 5px 14px #14233b18;transition:transform .12s,opacity .12s}
+#view-stopwatch .sw-btn:active{transform:scale(.97)}#view-stopwatch .sw-btn:disabled{opacity:.42;cursor:not-allowed}
+#view-stopwatch .sw-start{background:#16a36a;color:#fff}#view-stopwatch .sw-start.is-running{background:#e34c58}
+#view-stopwatch .sw-lap{background:#2563c7;color:#fff}#view-stopwatch .sw-reset{background:#e9edf3;color:#344256}
+#view-stopwatch .sw-laps-wrap{max-width:760px;margin:0 auto;border:1px solid #e5eaf0;border-radius:16px;padding:14px;background:#fff}
+#view-stopwatch .sw-lap-list{max-height:320px;overflow:auto}
+#view-stopwatch .sw-lap-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:10px 8px;border-top:1px solid #edf0f4;font-size:14px;font-variant-numeric:tabular-nums}
+#view-stopwatch .sw-lap-row span:nth-child(2),#view-stopwatch .sw-lap-row span:nth-child(3){text-align:right;font-weight:700}
+@media(max-width:560px){#view-stopwatch .sw-btn{flex:1;min-width:0;padding:12px 10px;font-size:14px}#view-stopwatch .sw-laps-wrap{padding:11px}#view-stopwatch .sw-lap-row{font-size:12px}}
+/* Tiny draggable stopwatch overlay: only the live time is visible. */
+#swFloating{position:fixed;z-index:99999;left:auto;right:12px;top:86px;width:154px;height:42px;padding:5px 10px;border:1px solid rgba(20,30,45,.28);border-radius:13px;background:rgba(24,29,38,.30);box-shadow:0 2px 8px rgba(0,0,0,.12);backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px);display:none;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#swFloating.is-visible{display:flex;align-items:center;justify-content:center}
+#swFloating:active{cursor:grabbing}
+#swFloating .sw-float-screen{width:100%;height:100%;border-radius:7px;background:linear-gradient(110deg,rgba(50,184,210,.34),rgba(8,112,239,.34));display:flex;align-items:center;justify-content:center;gap:5px;overflow:hidden}
+#swFloating .sw-float-time{color:#fff;font-family:Arial,Helvetica,sans-serif;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px;font-size:23px;line-height:1;white-space:nowrap;text-shadow:0 1px 2px #064b8a}
+#swFloating .sw-float-dot{color:#fff;font-size:22px;line-height:1;margin-top:-3px}
+</style>
+
+
+<script id="mjs-stopwatch-script">
+(()=>{
+  'use strict';
+  const STORAGE_KEY='mjs_stopwatch_state_v2';
+  const POS_KEY='mjs_stopwatch_float_position_v1';
+  const segments={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgecd',7:'abc',8:'abcdefg',9:'abfgcd'};
+  const polygons={a:'18,5 82,5 70,17 30,17',b:'84,7 94,17 94,88 82,98 82,57 82,25',c:'82,108 94,118 94,189 82,199 82,181 82,120',d:'18,201 30,189 70,189 82,201 70,213 30,213',e:'6,118 18,108 18,181 18,199 6,189',f:'6,17 18,7 18,25 18,98 6,88',g:'18,103 30,93 70,93 82,103 70,115 30,115'};
+  const $=id=>document.getElementById(id);
+  let elapsed=0,startedAt=0,running=false,frame=null,laps=[],everStarted=false,timerMode=false,remainingMs=0;
+  function load(){try{const x=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(!x)return;elapsed=Math.max(0,Number(x.elapsed)||0);startedAt=Number(x.startedAt)||0;running=!!x.running;everStarted=!!x.everStarted;timerMode=!!x.timerMode;remainingMs=Math.max(0,Number(x.remainingMs)||0);laps=Array.isArray(x.laps)?x.laps:[];if(running&&!startedAt){running=false}}catch(e){}}
+  function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({elapsed,startedAt,running,everStarted,laps,timerMode,remainingMs}))}catch(e){}}
+  function current(){if(timerMode)return Math.max(0,remainingMs-(running?Math.max(0,Date.now()-startedAt):0));return elapsed+(running?Math.max(0,Date.now()-startedAt):0)}
+  function format(ms){const cs=Math.floor(ms/10)%100,totalSeconds=Math.floor(ms/1000),seconds=totalSeconds%60,minutes=Math.floor(totalSeconds/60)%100,hours=Math.floor(totalSeconds/3600);return {mm:String((hours*60+minutes)%100).padStart(2,'0'),ss:String(seconds).padStart(2,'0'),cc:String(cs).padStart(2,'0')}}
+  function digit(n,cls='sw-digit'){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 100 218');svg.setAttribute('aria-hidden','true');for(const k of 'abcdefg'){const poly=document.createElementNS('http://www.w3.org/2000/svg','polygon');poly.setAttribute('points',polygons[k]);poly.setAttribute('fill',(segments[n]||'').includes(k)?'#fff':'transparent');svg.appendChild(poly)}const wrap=document.createElement('div');wrap.className=cls;wrap.appendChild(svg);return wrap}
+  function renderMain(){
+    const host=$('swDigits');if(!host)return;
+    if(timerMode){
+      if(host.dataset.mode!=='timer'){
+        host.dataset.mode='timer';
+        host.innerHTML='<input class="sw-time-input" id="swHours" type="number" min="0" max="999" value="00" aria-label="ঘণ্টা"><span class="sw-input-colon">:</span><input class="sw-time-input" id="swMinutes" type="number" min="0" max="59" value="01" aria-label="মিনিট"><span class="sw-input-colon">:</span><input class="sw-time-input" id="swSeconds" type="number" min="0" max="59" value="00" aria-label="সেকেন্ড">';
+        const update=()=>{if(running)return;const h=Math.max(0,Math.min(999,parseInt($('swHours').value,10)||0)),m=Math.max(0,Math.min(59,parseInt($('swMinutes').value,10)||0)),sec=Math.max(0,Math.min(59,parseInt($('swSeconds').value,10)||0));remainingMs=((h*3600)+(m*60)+sec)*1000;save()};
+        ['swHours','swMinutes','swSeconds'].forEach(id=>$(id).addEventListener('input',update));
+      }
+      // Update the three fields on the main clock face with the live remaining time.
+      const liveMs=current();
+      const vals=[Math.floor(liveMs/3600000),Math.floor(liveMs/60000)%60,Math.floor(liveMs/1000)%60];
+      ['swHours','swMinutes','swSeconds'].forEach((id,i)=>{const el=$(id);if(el&&(running||document.activeElement!==el))el.value=String(vals[i]).padStart(2,'0')});
+    }else{
+      if(host.dataset.mode!=='stopwatch'){host.dataset.mode='stopwatch';host.replaceChildren()}
+      const t=format(current());host.replaceChildren(digit(+t.mm[0]),digit(+t.mm[1]));const colon=document.createElement('div');colon.className='sw-colon';host.append(colon,digit(+t.ss[0]),digit(+t.ss[1]));const small=document.createElement('div');small.className='sw-hundredths';small.append(digit(+t.cc[0]),digit(+t.cc[1]));host.append(small);
+    }
+    const btn=$('swStartStop');if(btn){btn.classList.toggle('is-running',running);btn.innerHTML=running?'<i class="fa-solid fa-pause"></i> Stop':'<i class="fa-solid fa-play"></i> Start'}
+    const lap=$('swLap');if(lap)lap.disabled=!running||timerMode;
+    const mode=$('swModeLabel');if(mode)mode.textContent=timerMode?'Stopwatch Mode-এ ফিরুন':'Timer Mode চালু করুন';
+    const reset=$('swReset');if(reset)reset.disabled=running&&elapsed===0;
+  }
+  function renderFloating(){const t=format(current());const host=$('swFloatTime');if(host)host.textContent=`${t.mm}:${t.ss}.${t.cc}`;const float=$('swFloating');if(float){const onStopwatch=$('view-stopwatch')&&!$('view-stopwatch').classList.contains('hidden');float.classList.toggle('is-visible',everStarted&&!onStopwatch)}}
+  function render(){renderMain();renderFloating()}
+  function tick(){if(timerMode&&current()<=0){remainingMs=0;running=false;startedAt=0;if(frame)cancelAnimationFrame(frame);frame=null;save();render();try{if('vibrate'in navigator)navigator.vibrate([250,120,250])}catch(e){}return}render();if(running)frame=requestAnimationFrame(tick)}
+  function renderLaps(){const host=$('swLapList');if(!host)return;$('swLapCount').textContent=`${laps.length.toLocaleString('bn-BD')}টি Lap`;if(!laps.length){host.innerHTML='<p class="text-sm text-slate-500 text-center py-5">এখনো কোনো Lap নেওয়া হয়নি।</p>';return}host.innerHTML=laps.map((lap,i)=>{const fmt=n=>{const x=format(n);return `${x.mm}:${x.ss}.${x.cc}`};return `<div class="sw-lap-row"><span>Lap ${String(laps.length-i).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[+d])}</span><span>${fmt(lap.split)}</span><span>${fmt(lap.total)}</span></div>`}).join('')}
+  window.swToggle=function(){if(running){if(timerMode)remainingMs=current();else elapsed=current();running=false;startedAt=0;if(frame)cancelAnimationFrame(frame);frame=null}else{if(timerMode&&current()<=0)return;startedAt=Date.now();running=true;everStarted=true}save();render();if(running)tick()};
+  window.swToggleMode=function(){if(running){alert('মোড পরিবর্তনের আগে Timer/Stopwatch থামান।');return}if(frame)cancelAnimationFrame(frame);frame=null;timerMode=!timerMode;remainingMs=timerMode?60000:0;elapsed=0;everStarted=false;laps=[];save();render();renderLaps()};
+  window.swUseStopwatch=function(){if(frame)cancelAnimationFrame(frame);frame=null;running=false;startedAt=0;timerMode=false;remainingMs=0;elapsed=0;everStarted=false;laps=[];save();render();renderLaps()};
+  window.swAddLap=function(){if(!running)return;const total=current(),previous=laps.length?laps[0].total:0;laps.unshift({total,split:total-previous});save();renderLaps()};
+  window.swReset=function(){if(frame)cancelAnimationFrame(frame);frame=null;elapsed=0;startedAt=0;running=false;everStarted=false;remainingMs=0;timerMode=false;laps=[];save();render();renderLaps()};
+  function createFloating(){if($('swFloating'))return;const el=document.createElement('div');el.id='swFloating';el.setAttribute('aria-label','Stopwatch running time');el.innerHTML='<div class="sw-float-screen"><span class="sw-float-time" id="swFloatTime">00:00.00</span></div>';document.body.appendChild(el);try{const pos=JSON.parse(localStorage.getItem(POS_KEY)||'null');if(pos&&Number.isFinite(pos.left)&&Number.isFinite(pos.top)){el.style.left=pos.left+'px';el.style.top=pos.top+'px';el.style.right='auto'}}catch(e){}
+    let dragging=false,sx=0,sy=0,sl=0,st=0,moved=false;
+    el.addEventListener('pointerdown',e=>{dragging=true;moved=false;const r=el.getBoundingClientRect();sx=e.clientX;sy=e.clientY;sl=r.left;st=r.top;el.setPointerCapture(e.pointerId);e.preventDefault()});
+    el.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;const left=Math.max(0,Math.min(innerWidth-el.offsetWidth,sl+dx));const top=Math.max(0,Math.min(innerHeight-el.offsetHeight,st+dy));el.style.left=left+'px';el.style.top=top+'px';el.style.right='auto'});
+    const finish=()=>{if(!dragging)return;dragging=false;if(moved){const r=el.getBoundingClientRect();try{localStorage.setItem(POS_KEY,JSON.stringify({left:r.left,top:r.top}))}catch(e){}}};
+    el.addEventListener('pointerup',finish);el.addEventListener('pointercancel',finish);
+    window.addEventListener('resize',()=>{if(!el.classList.contains('is-visible'))return;const r=el.getBoundingClientRect();el.style.left=Math.max(0,Math.min(innerWidth-el.offsetWidth,r.left))+'px';el.style.top=Math.max(0,Math.min(innerHeight-el.offsetHeight,r.top))+'px';el.style.right='auto'});
+  }
+  // Keep the overlay in sync with every in-app navigation without changing navigation behavior.
+  function hookNavigation(){const original=window.switchTab;if(typeof original!=='function'||original.__swHooked)return;const wrapped=function(...args){const result=original.apply(this,args);setTimeout(renderFloating,0);return result};wrapped.__swHooked=true;window.switchTab=wrapped}
+  load();createFloating();render();renderLaps();hookNavigation();
+  if(running)tick();
+  // Save a checkpoint periodically; the epoch start time also lets the timer continue across reloads.
+  setInterval(()=>{if(running)save();renderFloating()},250);
+  window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
+})();
+</script>
+
