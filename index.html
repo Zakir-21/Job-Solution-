@@ -12886,8 +12886,9 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
       </div>
       <div id="profileAdminTools" class="profile-tools-grid hidden" style="display:none">
         <button class="profile-tool-card" onclick="openProfilePanel('errors')"><span class="profile-tool-icon" style="background:#fff1f2;color:#be123c"><i class="fa-solid fa-triangle-exclamation"></i></span><b>Error</b><small>যুক্ত না হওয়া প্রশ্ন সংশোধন করুন</small><span id="profileErrorCount" class="text-xs font-bold text-rose-700"> </span></button>
-        <button class="profile-tool-card" onclick="openProfilePanel('upload')"><span class="profile-tool-icon cyan"><i class="fa-solid fa-cloud-arrow-up"></i></span><b>Upload</b><small>TXT / ফোল্ডার আপলোড ও ফাইল ডিলেট</small></button>
-        <button class="profile-tool-card" onclick="openProfilePanel('content')"><span class="profile-tool-icon purple"><i class="fa-solid fa-layer-group"></i></span><b>Content Management</b><small>TXT দিয়ে Question Bank / Job Solution-এ প্রশ্ন যোগ</small></button>
+        <button class="profile-tool-card" onclick="openProfilePanel('upload')"><span class="profile-tool-icon cyan"><i class="fa-solid fa-cloud-arrow-up"></i></span><b>Upload</b><small>Content Management-এর সব কনটেন্ট যোগ ও আপলোড</small></button>
+        <button class="profile-tool-card" onclick="openProfilePanel('content')"><span class="profile-tool-icon purple"><i class="fa-solid fa-layer-group"></i></span><b>Content Management</b><small>আপলোড করা ফাইল ও Job Solution গ্রুপ / Topic ডিলেট</small></button>
+        <button class="profile-tool-card" onclick="openProfilePanel('bot-report')"><span class="profile-tool-icon" style="background:#ecfdf5;color:#047857"><i class="fa-brands fa-telegram"></i></span><b>Bot Report</b><small>Telegram থেকে পাওয়া Question ID দিয়ে প্রশ্ন খুঁজুন, Edit / Delete করুন</small></button>
         <a class="profile-tool-card" href="https://github.com/Zakir-21/Job-Solution-/upload/main" target="_blank" rel="noopener noreferrer"><span class="profile-tool-icon" style="background:#24292f"><i class="fa-brands fa-github"></i></span><b>Update Github</b><small>GitHub-এ ফাইল আপলোড / আপডেট করুন</small></a>
       </div>
       <section id="profilePanel-errors" class="mjs-panel profile-subpanel space-y-4 hidden">
@@ -12908,6 +12909,17 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
         <label class="inline-flex items-center gap-2 mjs-secondary cursor-pointer"><i class="fa-solid fa-file-arrow-up"></i> .txt ফাইল নির্বাচন<input id="profileTxtInput" type="file" accept=".txt,text/plain" multiple="" class="hidden" onchange="uploadProfileTxts(event)"></label>
         <div id="profileTxtStatus" class="text-xs text-slate-500"></div>
         <label for="folderInputMain" class="block cursor-pointer border-2 border-dashed border-indigo-300 rounded-2xl p-6 text-center"><i class="fa-solid fa-folder-open text-3xl text-indigo-600"></i><p class="font-bold mt-2">বিষয়ভিত্তিক ফোল্ডার আপলোড</p><p class="text-xs text-slate-500">ফোল্ডারের নাম Subject এবং TXT ফাইলের নাম Topic হবে</p></label><input type="file" id="folderInputMain" webkitdirectory="" directory="" multiple="" class="hidden" onchange="handleFolderUpload(event)">
+      <label class="block text-sm font-semibold">কনটেন্টের বিভাগ<select id="contentCategory" class="mt-1 w-full border rounded-xl p-3" onchange="updateContentCategoryUI()"><option value="question">Question Bank</option><option value="job">Job Solution</option><option value="home">Home</option></select></label>
+        <div id="contentHomeOptionWrap" class="hidden"><label class="block text-sm font-semibold">অপশনের নাম<input id="contentHomeOption" class="mt-1 w-full border rounded-xl p-3" placeholder="যেমন: My Booklet"></label></div>
+        <div id="contentSubjectWrap"><label class="block text-sm font-semibold">Subject-এর নাম<input id="contentSubject" class="mt-1 w-full border rounded-xl p-3" placeholder="যেমন: বাংলা"></label></div>
+        <div id="contentJobGroupWrap" class="hidden space-y-2"><label class="block text-sm font-semibold">আগের গ্রুপ নির্বাচন করুন<select id="contentJobGroupSelect" class="mt-1 w-full border rounded-xl p-3" onchange="toggleNewJobGroupField()"><option value="">গ্রুপ নির্বাচন করুন</option></select></label><label class="block text-sm font-semibold">অথবা নতুন গ্রুপ তৈরি করুন<input id="contentJobGroupNew" class="mt-1 w-full border rounded-xl p-3" placeholder="যেমন: ২০২৬ সালের প্রশ্ন" oninput="syncJobGroupChoice()"></label></div>
+        <label id="contentTopicWrap" class="block text-sm font-semibold">নতুন Topic-এর নাম<input id="contentTopic" class="mt-1 w-full border rounded-xl p-3" placeholder="যেমন: বিসিএস-৫১"></label>
+        <div id="contentTxtUploadWrap" class="rounded-xl border-2 border-dashed border-indigo-300 p-5 text-center"><i class="fa-solid fa-file-arrow-up text-2xl text-indigo-600"></i><p class="font-bold mt-2">TXT ফাইল আপলোড করুন</p><p class="text-xs text-slate-500 mt-1">প্রশ্ন, অপশন ও উত্তর TXT ফাইলের ভেতরেই থাকবে। এখানে কনটেন্ট লিখতে হবে না।</p><label class="inline-flex mt-3 mjs-secondary cursor-pointer">.txt ফাইল নির্বাচন<input id="contentTxtFiles" type="file" accept=".txt,text/plain" multiple="" class="hidden" onchange="uploadContentManagedTxts(event)"></label><div id="contentTxtStatus" class="text-xs text-slate-500 mt-2"></div></div>
+        <div id="contentHomeNoteWrap" class="hidden space-y-3"><label class="block text-sm font-semibold">নোটের শিরোনাম (ঐচ্ছিক)<input id="contentHomeNoteTitle" class="mt-1 w-full border rounded-xl p-3" placeholder="যেমন: সংক্ষিপ্ত নোট / বিস্তারিত আলোচনা"></label><label class="block text-sm font-semibold">নোট / পড়ার কনটেন্ট<textarea id="contentHomeNote" rows="9" class="mt-1 w-full border rounded-xl p-3" placeholder="এখানে আপনার পড়ার নোট লিখুন..."></textarea></label><button type="button" class="mjs-primary w-full" onclick="saveHomeNoteFromContent()"><i class="fa-solid fa-floppy-disk mr-2"></i>Home-এ নোট সংরক্ষণ করুন</button><p class="text-xs text-slate-500">এই কনটেন্ট প্রশ্ন নয়। Home-এর অপশন → বিষয় → টপিকের মধ্যে পড়ার নোট হিসেবে দেখা যাবে।</p></div>
+        <p id="contentCategoryHint" class="text-xs text-slate-500">Question Bank বাছলে Subject ও Topic অনুযায়ী প্রশ্নব্যাংকে জমা হবে। Job Solution বাছলে আগে গ্রুপের নাম, তারপর TXT ফাইলের নাম অনুযায়ী Topic তৈরি হবে।</p>
+      </section>
+      <section id="profilePanel-content" class="mjs-panel profile-subpanel space-y-4 hidden">
+        <div class="flex items-center justify-between gap-2"><h3 class="text-xl font-bold">Content Management</h3><button class="mjs-secondary" onclick="closeProfilePanels()">ফিরে যান</button></div>
         <div><h4 class="font-bold mb-2">আপলোড করা ফাইলসমূহ</h4><div id="uploadedFileList" class="space-y-2"></div></div>
         <div id="jobUploadDeleteManager" class="mt-5 border-t pt-4 space-y-3">
           <h4 class="font-bold">Job Solution — গ্রুপ / Topic ডিলেট</h4>
@@ -12917,17 +12929,14 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
           <button type="button" class="w-full rounded-xl bg-rose-50 text-rose-700 p-3 font-bold" onclick="deleteSelectedJobTopic()">নির্বাচিত Topic ডিলেট করুন</button>
           <p class="text-xs text-slate-500">ডিলেট করলে সংশ্লিষ্ট প্রশ্ন Supabase থেকেও মুছে যাবে।</p>
         </div>
+        
       </section>
-      <section id="profilePanel-content" class="mjs-panel profile-subpanel space-y-4 hidden">
-        <div class="flex items-center justify-between gap-2"><h3 class="text-xl font-bold">Content Management</h3><button class="mjs-secondary" onclick="closeProfilePanels()">ফিরে যান</button></div>
-        <label class="block text-sm font-semibold">কনটেন্টের বিভাগ<select id="contentCategory" class="mt-1 w-full border rounded-xl p-3" onchange="updateContentCategoryUI()"><option value="question">Question Bank</option><option value="job">Job Solution</option><option value="home">Home</option></select></label>
-        <div id="contentHomeOptionWrap" class="hidden"><label class="block text-sm font-semibold">অপশনের নাম<input id="contentHomeOption" class="mt-1 w-full border rounded-xl p-3" placeholder="যেমন: My Booklet"></label></div>
-        <div id="contentSubjectWrap"><label class="block text-sm font-semibold">Subject-এর নাম<input id="contentSubject" class="mt-1 w-full border rounded-xl p-3" placeholder="যেমন: বাংলা"></label></div>
-        <div id="contentJobGroupWrap" class="hidden space-y-2"><label class="block text-sm font-semibold">আগের গ্রুপ নির্বাচন করুন<select id="contentJobGroupSelect" class="mt-1 w-full border rounded-xl p-3" onchange="toggleNewJobGroupField()"><option value="">গ্রুপ নির্বাচন করুন</option></select></label><label class="block text-sm font-semibold">অথবা নতুন গ্রুপ তৈরি করুন<input id="contentJobGroupNew" class="mt-1 w-full border rounded-xl p-3" placeholder="যেমন: ২০২৬ সালের প্রশ্ন" oninput="syncJobGroupChoice()"></label></div>
-        <label id="contentTopicWrap" class="block text-sm font-semibold">নতুন Topic-এর নাম<input id="contentTopic" class="mt-1 w-full border rounded-xl p-3" placeholder="যেমন: বিসিএস-৫১"></label>
-        <div id="contentTxtUploadWrap" class="rounded-xl border-2 border-dashed border-indigo-300 p-5 text-center"><i class="fa-solid fa-file-arrow-up text-2xl text-indigo-600"></i><p class="font-bold mt-2">TXT ফাইল আপলোড করুন</p><p class="text-xs text-slate-500 mt-1">প্রশ্ন, অপশন ও উত্তর TXT ফাইলের ভেতরেই থাকবে। এখানে কনটেন্ট লিখতে হবে না।</p><label class="inline-flex mt-3 mjs-secondary cursor-pointer">.txt ফাইল নির্বাচন<input id="contentTxtFiles" type="file" accept=".txt,text/plain" multiple="" class="hidden" onchange="uploadContentManagedTxts(event)"></label><div id="contentTxtStatus" class="text-xs text-slate-500 mt-2"></div></div>
-        <div id="contentHomeNoteWrap" class="hidden space-y-3"><label class="block text-sm font-semibold">নোটের শিরোনাম (ঐচ্ছিক)<input id="contentHomeNoteTitle" class="mt-1 w-full border rounded-xl p-3" placeholder="যেমন: সংক্ষিপ্ত নোট / বিস্তারিত আলোচনা"></label><label class="block text-sm font-semibold">নোট / পড়ার কনটেন্ট<textarea id="contentHomeNote" rows="9" class="mt-1 w-full border rounded-xl p-3" placeholder="এখানে আপনার পড়ার নোট লিখুন..."></textarea></label><button type="button" class="mjs-primary w-full" onclick="saveHomeNoteFromContent()"><i class="fa-solid fa-floppy-disk mr-2"></i>Home-এ নোট সংরক্ষণ করুন</button><p class="text-xs text-slate-500">এই কনটেন্ট প্রশ্ন নয়। Home-এর অপশন → বিষয় → টপিকের মধ্যে পড়ার নোট হিসেবে দেখা যাবে।</p></div>
-        <p id="contentCategoryHint" class="text-xs text-slate-500">Question Bank বাছলে Subject ও Topic অনুযায়ী প্রশ্নব্যাংকে জমা হবে। Job Solution বাছলে আগে গ্রুপের নাম, তারপর TXT ফাইলের নাম অনুযায়ী Topic তৈরি হবে।</p>
+      <section id="profilePanel-bot-report" class="mjs-panel profile-subpanel space-y-4 hidden">
+        <div class="flex items-center justify-between gap-2"><h3 class="text-xl font-bold">Bot Report</h3><button class="mjs-secondary" onclick="closeProfilePanels()">ফিরে যান</button></div>
+        <p class="text-sm text-slate-500">Telegram Bot-এ পাওয়া রিপোর্টের Question ID এখানে পেস্ট করে সার্চ করুন। প্রশ্নটি বিদ্যমান Question Bank থেকে দেখানো হবে; নতুন প্রশ্ন তৈরি হবে না।</p>
+        <div class="flex flex-col sm:flex-row gap-2"><input id="mjsBotReportQuestionId" type="text" class="w-full border rounded-xl p-3" placeholder="Question ID পেস্ট করুন" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();mjsSearchBotReportQuestion()}"><button type="button" class="mjs-primary whitespace-nowrap" onclick="mjsSearchBotReportQuestion()"><i class="fa-solid fa-magnifying-glass mr-2"></i>Search ID</button></div>
+        <div id="mjsBotReportSearchStatus" class="text-sm text-slate-500" aria-live="polite">Question ID দিয়ে সার্চ করুন।</div>
+        <div id="mjsBotReportQuestionResult" class="space-y-3"></div>
       </section>
       <section id="profilePanel-backup" class="mjs-panel profile-subpanel space-y-4 hidden">
         <div class="flex items-center justify-between gap-2"><h3 class="text-xl font-bold">Complete Backup</h3><button class="mjs-secondary" onclick="closeProfilePanels()">ফিরে যান</button></div>
@@ -14342,9 +14351,9 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
     function renderExamNoteBadge(examNote) {
       if (!examNote || !examNote.trim()) return '';
       return `
-        <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200/80 shrink-0">
-          <span>📌</span>
-          <span>${escapeHtml(examNote)}</span>
+        <span class="inline-flex items-center gap-1 text-[9px] leading-tight font-semibold px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/80 shrink-0 whitespace-nowrap">
+          <span class="text-[9px] leading-none">📌</span>
+          <span class="whitespace-nowrap">${escapeHtml(examNote)}</span>
         </span>
       `;
     }
@@ -15547,7 +15556,7 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
     window.addEventListener('scroll',()=>{if(window.__mjsScrollSaveTimer)return;window.__mjsScrollSaveTimer=setTimeout(()=>{window.__mjsScrollSaveTimer=null;saveMjsUiState()},250)},{passive:true});
 
     // ===== Profile workflows, all-subject preparation and Do-or-Die game =====
-    function openProfilePanel(name,fromHistory=false){if(!getProfileAdminState()&&name!=='offline'){showToast('এই অপশন ব্যবহার করতে Admin Login করুন।','warning');return}closeProfilePanels(true);mjsCurrentProfilePanel=name;const p=document.getElementById('profilePanel-'+name);if(p)p.classList.remove('hidden');document.body.classList.add('mjs-profile-popup-open');saveMjsUiState();if(name==='modify'){populateProfileSubjectSelect();searchQuestionsInProfile()}if(name==='errors')renderErrorRejectedQuestions();if(name==='content')updateContentCategoryUI();if(name==='upload'){renderUploadedFileList();renderJobUploadDeleteControls();}if(name==='backup'){document.getElementById('backupQuestionCount').textContent=toBn(countBankQuestions());document.getElementById('backupFileCount').textContent=toBn(safeJson(MJS_UPLOAD_KEY,[]).length)}if(name==='offline'){const el=document.getElementById('offlineStatus');if(el)el.textContent=('serviceWorker'in navigator)?(location.protocol==='file:'?'GitHub Pages-এ HTTPS থেকে খুলুন।':'Service Worker সমর্থিত। চালু/যাচাই করুন।'):'এই ব্রাউজারে Service Worker সমর্থিত নয়।'} }
+    function openProfilePanel(name,fromHistory=false){if(!getProfileAdminState()&&name!=='offline'){showToast('এই অপশন ব্যবহার করতে Admin Login করুন।','warning');return}closeProfilePanels(true);mjsCurrentProfilePanel=name;const p=document.getElementById('profilePanel-'+name);if(p)p.classList.remove('hidden');document.body.classList.add('mjs-profile-popup-open');saveMjsUiState();if(name==='modify'){populateProfileSubjectSelect();searchQuestionsInProfile()}if(name==='errors')renderErrorRejectedQuestions();if(name==='upload')updateContentCategoryUI();if(name==='content'){renderUploadedFileList();renderJobUploadDeleteControls();}if(name==='backup'){document.getElementById('backupQuestionCount').textContent=toBn(countBankQuestions());document.getElementById('backupFileCount').textContent=toBn(safeJson(MJS_UPLOAD_KEY,[]).length)}if(name==='offline'){const el=document.getElementById('offlineStatus');if(el)el.textContent=('serviceWorker'in navigator)?(location.protocol==='file:'?'GitHub Pages-এ HTTPS থেকে খুলুন।':'Service Worker সমর্থিত। চালু/যাচাই করুন।'):'এই ব্রাউজারে Service Worker সমর্থিত নয়।'} }
     function closeProfilePanels(fromHistory=false){document.querySelectorAll('.profile-subpanel').forEach(x=>x.classList.add('hidden'));mjsCurrentProfilePanel=null;document.body.classList.remove('mjs-profile-popup-open');saveMjsUiState()}
     function populateProfileSubjectSelect(){const el=document.getElementById('modifySubjectSelect');if(!el)return;const old=el.value;el.innerHTML='<option value="">বিষয় নির্বাচন করুন</option>'+Object.keys(appState.questionBank.subjects||{}).sort().map(x=>`<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join('');if(old&&appState.questionBank.subjects[old])el.value=old;profileSubjectChanged()}
     function profileSubjectChanged(){const s=document.getElementById('modifySubjectSelect').value,el=document.getElementById('modifyTopicSelect');el.innerHTML='<option value="">টপিক নির্বাচন করুন</option>';if(s)Object.keys(appState.questionBank.subjects[s]?.topics||{}).sort().forEach(t=>el.insertAdjacentHTML('beforeend',`<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`));searchQuestionsInProfile()}
@@ -16075,7 +16084,7 @@ header{display:none!important}body.mjs-home header{display:block!important}heade
   }
   function cloudAdminLogout(){setSession(null);updateCloudButton();if(typeof showToast==='function')showToast('Admin লগআউট হয়েছে।','success')}
   function getProfileAdminState(){return getSession()?.user?.id===MJS_ADMIN_UID}
-  function updateCloudButton(){const admin=getProfileAdminState();const status=document.getElementById('profileAdminStatus'),button=document.getElementById('profileAdminAuthButton'),tools=document.getElementById('profileAdminTools');if(status)status.textContent=admin?'Admin হিসেবে লগইন করা আছে':'সাধারণ ব্যবহারকারী';if(button)button.textContent=admin?'Admin Logout':'Admin Login';if(tools){tools.classList.toggle('admin-visible',admin);tools.classList.toggle('hidden',!admin);tools.style.setProperty('display',admin?'grid':'none','important');}if(!admin){document.querySelectorAll('#profilePanel-modify, #profilePanel-errors, #profilePanel-upload, #profilePanel-content, #profilePanel-backup, #profilePanel-filter').forEach(x=>x.classList.add('hidden'));const hero=document.querySelector('#view-upload .profile-hero');if(hero)hero.classList.remove('hidden');}}
+  function updateCloudButton(){const admin=getProfileAdminState();const status=document.getElementById('profileAdminStatus'),button=document.getElementById('profileAdminAuthButton'),tools=document.getElementById('profileAdminTools');if(status)status.textContent=admin?'Admin হিসেবে লগইন করা আছে':'সাধারণ ব্যবহারকারী';if(button)button.textContent=admin?'Admin Logout':'Admin Login';if(tools){tools.classList.toggle('admin-visible',admin);tools.classList.toggle('hidden',!admin);tools.style.setProperty('display',admin?'grid':'none','important');}document.querySelectorAll('.mjs-question-report-button').forEach(x=>x.classList.toggle('hidden',admin));if(!admin){document.querySelectorAll('#profilePanel-modify, #profilePanel-errors, #profilePanel-upload, #profilePanel-content, #profilePanel-backup, #profilePanel-filter').forEach(x=>x.classList.add('hidden'));const hero=document.querySelector('#view-upload .profile-hero');if(hero)hero.classList.remove('hidden');}}
   function installCloudButton(){updateCloudButton();}
   const originalLoad=window.loadInitialData;
   window.loadInitialData=async function(){
@@ -16545,7 +16554,8 @@ window.saveProfileInfo=function(){};
   }
   window.mjsReportButton=function(q){
     if(!q||q.id==null)return '';
-    return `<button type="button" onclick="mjsOpenQuestionReport('${encodeURIComponent(String(q.id))}')" class="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 px-2.5 py-1.5 text-xs font-bold" title="এই প্রশ্নে ভুল রিপোর্ট করুন"><i class="fa-solid fa-flag"></i> ভুল রিপোর্ট</button>`;
+    if(typeof window.getProfileAdminState==='function'&&window.getProfileAdminState())return '';
+    return `<button type="button" onclick="mjsOpenQuestionReport('${encodeURIComponent(String(q.id))}')" class="mjs-question-report-button inline-flex items-center gap-0.5 rounded-md border border-rose-200 bg-rose-50 text-rose-700 px-1.5 py-0.5 text-[10px] leading-tight font-semibold" title="এই প্রশ্নে ভুল রিপোর্ট করুন" aria-label="ভুল রিপোর্ট"><i class="fa-solid fa-flag text-[9px]"></i> ভুল রিপোর্ট</button>`;
   };
   function ensureModal(){
     if(document.getElementById('mjsQuestionReportModal'))return;
@@ -16578,6 +16588,75 @@ window.saveProfileInfo=function(){};
 })();
 </script>
 
+
+<script id="mjs-bot-report-id-search">
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=v=>typeof window.escapeHtml==='function'?window.escapeHtml(String(v??'')):String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const labels=['ক','খ','গ','ঘ','ঙ','চ','ছ','জ'];
+  function locate(id){
+    const subjects=window.appState?.questionBank?.subjects||{};
+    for(const [subject,data] of Object.entries(subjects)){
+      for(const [topic,questions] of Object.entries(data?.topics||{})){
+        const index=(questions||[]).findIndex(q=>String(q?.id)===id);
+        if(index>=0)return {subject,topic,index,q:questions[index]};
+      }
+    }
+    return null;
+  }
+  window.mjsSearchBotReportQuestion=function(){
+    if(typeof window.mjsCloudIsAdmin!=='function'||!window.mjsCloudIsAdmin()){
+      if(typeof window.showToast==='function')window.showToast('শুধু Admin এই অপশন ব্যবহার করতে পারবেন।','warning');return;
+    }
+    const id=($('mjsBotReportQuestionId')?.value||'').trim(),status=$('mjsBotReportSearchStatus'),host=$('mjsBotReportQuestionResult');
+    if(!id){status.textContent='আগে Question ID লিখুন।';host.innerHTML='';return;}
+    const found=locate(id);
+    if(!found){status.textContent='এই ID-র প্রশ্ন পাওয়া যায়নি। ডেটা লোড হয়েছে কি না নিশ্চিত হয়ে ID আবার পরীক্ষা করুন।';host.innerHTML='';return;}
+    const q=found.q,options=Array.isArray(q.options)?q.options:[],answer=Number(q.answerIndex);
+    status.textContent='প্রশ্নটি পাওয়া গেছে। সম্পাদনা করলে একই Question ID-র বিদ্যমান প্রশ্ন আপডেট হবে।';
+    host.innerHTML=`<article class="rounded-2xl border border-emerald-200 bg-white p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap gap-2 text-xs"><span class="rounded-lg bg-slate-100 px-2 py-1 font-bold">ID: ${esc(q.id)}</span><span class="rounded-lg bg-indigo-50 text-indigo-700 px-2 py-1 font-bold">${esc(found.subject)}</span><span class="rounded-lg bg-slate-100 px-2 py-1">${esc(q.topicName||found.topic)}</span></div>
+      <div><div class="text-xs font-bold text-slate-500 mb-1">প্রশ্ন</div><div class="font-bold text-base leading-relaxed">${esc(q.question||'')}</div></div>
+      <div><div class="text-xs font-bold text-slate-500 mb-2">অপশন</div><div class="space-y-2">${options.map((o,i)=>`<div class="rounded-lg border p-3 text-sm ${i===answer?'border-emerald-300 bg-emerald-50 font-semibold':'border-slate-200'}"><span class="font-bold mr-2">${labels[i]||String(i+1)}.</span>${esc(o)} ${i===answer?'<span class="text-emerald-700 text-xs ml-1">✓ সঠিক উত্তর</span>':''}</div>`).join('')}</div></div>
+      <div><div class="text-xs font-bold text-slate-500 mb-1">ব্যাখ্যা</div><div class="text-sm whitespace-pre-wrap">${esc(q.explanation||'ব্যাখ্যা দেওয়া নেই')}</div></div>
+      ${q.footerNote?`<div class="text-sm text-slate-500">${esc(q.footerNote)}</div>`:''}
+      <div class="flex flex-wrap gap-2 pt-2"><button type="button" class="mjs-primary" onclick="mjsShowInlineBotQuestionEditor('${encodeURIComponent(String(q.id)).replace(/'/g,'%27')}')"><i class="fa-solid fa-pen-to-square mr-2"></i>এখানেই Edit করুন</button><button type="button" class="rounded-xl bg-rose-50 text-rose-700 px-4 py-2.5 font-bold" onclick="mjsDeleteQuestionById('${encodeURIComponent(String(q.id)).replace(/'/g,'%27')}')"><i class="fa-solid fa-trash mr-2"></i>Delete Question</button></div>
+      <div id="mjsBotInlineEditor" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 sm:p-4 space-y-3">
+        <h4 class="font-bold text-indigo-800">এই জায়গাতেই প্রশ্ন সম্পাদনা</h4>
+        <label class="block text-sm font-semibold">প্রশ্ন<textarea id="mjsBotEditQuestion" rows="3" class="w-full border rounded-lg p-3 mt-1 bg-white">${esc(q.question||'')}</textarea></label>
+        <div class="grid sm:grid-cols-2 gap-2">${options.map((o,i)=>`<label class="block text-sm font-semibold">অপশন ${labels[i]||i+1}<input id="mjsBotEditOption${i}" class="w-full border rounded-lg p-3 mt-1 bg-white font-normal" value="${esc(o)}"></label>`).join('')}</div>
+        <label class="block text-sm font-semibold">সঠিক উত্তর<select id="mjsBotEditAnswer" class="w-full border rounded-lg p-3 mt-1 bg-white">${options.map((o,i)=>`<option value="${i}" ${i===answer?'selected':''}>${labels[i]||i+1}</option>`).join('')}</select></label>
+        <label class="block text-sm font-semibold">ব্যাখ্যা<textarea id="mjsBotEditExplanation" rows="3" class="w-full border rounded-lg p-3 mt-1 bg-white">${esc(q.explanation||'')}</textarea></label>
+        <label class="block text-sm font-semibold">ফুটার নোট<input id="mjsBotEditFooter" class="w-full border rounded-lg p-3 mt-1 bg-white font-normal" value="${esc(q.footerNote||'')}"></label>
+        <div class="flex flex-wrap gap-2"><button type="button" class="mjs-primary" onclick="mjsSaveInlineBotQuestion('${encodeURIComponent(String(q.id)).replace(/'/g,'%27')}')">পরিবর্তন সংরক্ষণ</button><button type="button" class="mjs-secondary" onclick="document.getElementById('mjsBotInlineEditor').classList.add('hidden')">বাতিল</button></div>
+        <p class="text-xs text-slate-500">সংরক্ষণ করলে একই Question ID-র বিদ্যমান প্রশ্ন Supabase-এ আপডেট হবে।</p>
+      </div>
+    </article>`;
+  };
+  window.mjsShowInlineBotQuestionEditor=function(id){
+    if(typeof window.mjsCloudIsAdmin!=='function'||!window.mjsCloudIsAdmin())return;
+    const box=$('mjsBotInlineEditor');if(box){box.classList.remove('hidden');box.scrollIntoView({behavior:'smooth',block:'nearest'});$('mjsBotEditQuestion')?.focus({preventScroll:true});}
+  };
+  window.mjsSaveInlineBotQuestion=async function(encodedId){
+    if(typeof window.mjsCloudIsAdmin!=='function'||!window.mjsCloudIsAdmin())return;
+    const id=decodeURIComponent(encodedId),found=locate(id);if(!found)return;
+    const q=found.q,question=$('mjsBotEditQuestion')?.value.trim()||'',options=(q.options||[]).map((_,i)=>$('mjsBotEditOption'+i)?.value.trim()||'');
+    if(!question||options.some(x=>!x)){if(typeof window.showToast==='function')window.showToast('প্রশ্ন ও সব অপশন পূরণ করুন।','warning');return;}
+    const backup={question:q.question,options:q.options,answerIndex:q.answerIndex,explanation:q.explanation,footerNote:q.footerNote};
+    q.question=question;q.options=options;q.answerIndex=Number($('mjsBotEditAnswer')?.value||0);q.explanation=$('mjsBotEditExplanation')?.value.trim()||'';q.footerNote=$('mjsBotEditFooter')?.value.trim()||'';
+    try{
+      const ok=await window.saveQuestionBank();
+      if(!ok)throw new Error('Supabase-এ সংরক্ষণ হয়নি।');
+      if(typeof window.showToast==='function')window.showToast('প্রশ্নটি একই ID-তে আপডেট হয়েছে।','success');
+      window.mjsSearchBotReportQuestion();
+    }catch(e){Object.assign(q,backup);if(typeof window.showToast==='function')window.showToast(e.message||'সংরক্ষণ করা যায়নি।','error');}
+  };
+  document.addEventListener('DOMContentLoaded',()=>{
+    const input=$('mjsBotReportQuestionId');
+    if(input)input.addEventListener('input',()=>{const status=$('mjsBotReportSearchStatus');if(status)status.textContent='Search চাপুন অথবা Enter দিন।'});
+  });
+})();
+</script>
 </body></html>
 
 <style id="mjs-profile-panels-popup">
